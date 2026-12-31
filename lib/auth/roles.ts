@@ -21,6 +21,7 @@ export const permissions = [
   "admin:access",
   "enquiries:manage",
   "users:manage",
+  "business:manage",
 ] as const;
 
 export type Permission = (typeof permissions)[number];

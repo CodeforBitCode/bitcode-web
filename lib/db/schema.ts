@@ -136,6 +136,9 @@ export const studentProfiles = pgTable(
       .unique()
       .references(() => users.id, { onDelete: "set null" }),
     fullName: varchar("full_name", { length: 160 }).notNull(),
+    email: text("email"),
+    phone: text("phone"),
+    institution: text("institution"),
     dateOfBirth: date("date_of_birth"),
     gradeOrLevel: varchar("grade_or_level", { length: 120 }),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -145,7 +148,13 @@ export const studentProfiles = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => [index("student_profiles_name_idx").on(table.fullName)],
+  (table) => [
+    index("student_profiles_name_idx").on(table.fullName),
+    uniqueIndex("student_contact_unique").on(
+      sql`lower(trim(${table.fullName}))`,
+      sql`lower(${table.email})`,
+    ),
+  ],
 );
 
 export const guardianStudents = pgTable(
@@ -282,12 +291,21 @@ export const enquiries = pgTable(
     name: varchar("name", { length: 100 }).notNull(),
     email: varchar("email", { length: 320 }).notNull(),
     phone: varchar("phone", { length: 18 }).notNull(),
-    studentAgeOrClass: varchar("student_age_or_class", { length: 80 }).notNull(),
+    studentAgeOrClass: varchar("student_age_or_class", {
+      length: 80,
+    }).notNull(),
     learningPathInterest: varchar("learning_path_interest", {
       length: 160,
     }).notNull(),
     message: text("message").notNull(),
     source: varchar("source", { length: 40 }).default("website").notNull(),
+    studentName: text("student_name"),
+    institution: text("institution"),
+    enquiryDate: date("enquiry_date"),
+    conversionDate: date("conversion_date"),
+    followUp: date("follow_up"),
+    agreed: integer("agreed"),
+    notes: text("notes"),
     status: enquiryStatus("status").default("new").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -312,4 +330,75 @@ export const requestLimits = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (table) => [index("request_limits_expiry_idx").on(table.expiresAt)],
+);
+
+export const registrations = pgTable(
+  "course_registrations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => studentProfiles.id),
+    enquiryId: uuid("enquiry_id")
+      .references(() => enquiries.id)
+      .unique(),
+    course: text("course").notNull(),
+    level: text("level").notNull(),
+    joined: date("joined").notNull(),
+    expected: date("expected"),
+    ended: date("ended"),
+    status: text("status").notNull(),
+    fees: integer("fees").notNull(),
+    discount: integer("discount").notNull(),
+    due: date("due"),
+    notes: text("notes").notNull(),
+  },
+  (t) => [
+    uniqueIndex("registration_unique").on(
+      t.studentId,
+      sql`lower(${t.course})`,
+      sql`lower(${t.level})`,
+      t.joined,
+    ),
+    uniqueIndex("registration_active_unique")
+      .on(t.studentId, sql`lower(${t.course})`, sql`lower(${t.level})`)
+      .where(sql`${t.status}='active'`),
+    check(
+      "registration_amounts",
+      sql`${t.fees}>=${t.discount} and ${t.discount}>=0`,
+    ),
+    check(
+      "registration_dates",
+      sql`(${t.status}='active' and ${t.ended} is null) or (${t.status} in ('completed','discontinued','inactive') and ${t.ended} is not null and ${t.ended}>=${t.joined})`,
+    ),
+  ],
+);
+export const receipts = pgTable(
+  "fee_receipts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    registrationId: uuid("registration_id")
+      .notNull()
+      .references(() => registrations.id),
+    amount: integer("amount").notNull(),
+    paid: date("paid").notNull(),
+    reference: text("reference").notNull(),
+  },
+  (t) => [
+    uniqueIndex("receipt_reference_unique").on(
+      t.registrationId,
+      sql`lower(${t.reference})`,
+    ),
+    check("positive_receipt", sql`${t.amount}>0`),
+  ],
+);
+export const lifecycle = pgTable(
+  "business_history",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    recordId: uuid("record_id").notNull(),
+    status: text("status").notNull(),
+    at: timestamp("at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("business_record_idx").on(t.recordId)],
 );

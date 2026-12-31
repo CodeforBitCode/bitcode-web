@@ -5775,3 +5775,13 @@ html {
     padding: 20px 16px;
   }
 }
+.admin-shell:has(.admin-shell-header) .admin-shell-header {
+ background:transparent;box-shadow:none;border:0;border-bottom:1px solid #254365;border-radius:0;padding:0 0 14px;margin-bottom:14px;flex-direction:row;align-items:center;gap:12px;
+}
+.admin-shell-header > div:first-child {align-items:center;justify-content:start;flex-wrap:wrap;gap:4px 18px;min-width:0}
+.admin-shell-header > div:first-child > a {display:flex;align-items:center;gap:10px;color:white;letter-spacing:-.03em;font-size:19px}
+.admin-shell-header a::before {content:"";width:32px;height:32px;background:url(/bitcode-logo.webp) center / contain no-repeat}
+.admin-shell-header > div:first-child > span {color:#abc3e2;overflow-wrap:anywhere}
+.admin-shell-header .admin-logout {color:#deedff;background:#10294b;border-color:#36557b;white-space:nowrap;min-height:44px}
+.admin-shell-header .admin-logout:hover {border-color:#67e9df}
+@media(max-width:520px){.admin-shell-header > div:first-child > span{flex-basis:100%;padding-left:42px;font-size:12px}}

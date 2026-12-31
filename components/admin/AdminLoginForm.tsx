@@ -25,7 +25,7 @@ export function AdminLoginForm() {
         setState("error");
         return;
       }
-      router.replace("/admin/enquiries");
+      router.replace("/admin");
       router.refresh();
     }, () => {
       setState("error");

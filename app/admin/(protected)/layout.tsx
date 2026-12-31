@@ -3,14 +3,23 @@ import Link from "next/link";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { requirePagePermission } from "@/lib/auth/session";
 
-export default async function AdminProtectedLayout({ children }: { children: ReactNode }) {
+export const metadata = {
+  title: "Business dashboard",
+  robots: { index: false, follow: false },
+};
+
+export default async function AdminProtectedLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const session = await requirePagePermission("admin:access");
 
   return (
     <section className="admin-shell">
       <header className="admin-shell-header">
         <div>
-          <Link href="/admin/enquiries">BitCode Admin</Link>
+          <Link href="/admin">BitCode Admin</Link>
           <span>{session.displayName}</span>
         </div>
         <LogoutButton />
