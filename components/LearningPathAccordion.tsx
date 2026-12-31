@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { ArrowIcon, CheckIcon, MailIcon } from "./Icons";
 import { learningPaths, siteConfig } from "@/data/site";
@@ -11,6 +11,15 @@ export function LearningPathAccordion({
   variant?: "list" | "preview" | "grid";
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  useEffect(() => {
+    // WebKit can resolve a fragment before the course cards have mounted.
+    if (!window.matchMedia("(max-width: 1050px)").matches) return;
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target?.classList.contains("learning-path")) {
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, []);
+
   const baseId = useId().replace(/:/g, "");
 
   return (
