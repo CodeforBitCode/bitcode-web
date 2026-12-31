@@ -41,7 +41,7 @@ export function Challenge() {
         <div className={s.board}>
           <div className={s.bar}>
             <span>BitCode Arcade</span>
-            <span aria-label={`${index + Number(!!solved)} stars collected`}>
+            <span role="img" aria-label={`${index + Number(!!solved)} stars collected`}>
               {lessons.map((l, i) => (
                 <span
                   aria-hidden="true"

@@ -1,20 +1,21 @@
-import type { Metadata } from "next";
+import { CourseData } from "@/components/StructuredData";
+import { pageMetadata } from "@/data/metadata";
 import { Button } from "@/components/Button";
 import { LearningPathAccordion } from "@/components/LearningPathAccordion";
 import { ArrowIcon, CheckIcon } from "@/components/Icons";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 
-export const metadata: Metadata = {
-  title: "Coding Learning Paths for Students and Beginners",
-  description:
-    "Find a practical BitCode learning path for complete beginners, school learners, web development, logic building, college support, or project mentorship.",
-  alternates: { canonical: "/courses" },
-};
+export const metadata = pageMetadata(
+  "/courses",
+  "Coding Courses for Beginners and Students",
+  "Find a practical BitCode learning path for complete beginners, school learners, web development, logic building, college support, or project mentorship.",
+);
 
 export default function CoursesPage() {
   return (
     <>
+      <CourseData />
       <PageHero
         eyebrow="Learning paths"
         title="The right path starts at the learner’s current level."

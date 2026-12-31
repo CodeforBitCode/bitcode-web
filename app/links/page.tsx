@@ -1,16 +1,14 @@
 /* eslint-disable @next/next/no-img-element -- The precompressed 5 KB brand asset is cheaper than an image optimizer request. */
-import type { Metadata } from "next";
+import { pageMetadata } from "@/data/metadata";
 import { CodeIcon, MailIcon, MessageIcon, SparkIcon } from "@/components/Icons";
 import { LinktreeButton } from "@/components/LinktreeButton";
 import { siteConfig, whatsappUrl } from "@/data/site";
 
-export const metadata: Metadata = {
-  title: "BitCode Links and Contact",
-  description:
-    "Find BitCode learning paths, project guidance, email, and direct contact options in one simple link hub.",
-  alternates: { canonical: "/links" },
-  robots: { index: true, follow: true },
-};
+export const metadata = pageMetadata(
+  "/links",
+  "Learning Paths and Contact Links",
+  "Find BitCode learning paths, project guidance, email, and direct contact options in one simple link hub.",
+);
 
 export default function LinksPage() {
   return (
