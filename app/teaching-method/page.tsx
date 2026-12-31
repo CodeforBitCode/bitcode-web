@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/data/metadata";
 import { CTASection } from "@/components/CTASection";
 import { CheckIcon } from "@/components/Icons";
 import { MethodLoop } from "@/components/MethodLoop";
@@ -7,12 +7,11 @@ import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { teachingSteps } from "@/data/site";
 
-export const metadata: Metadata = {
-  title: "How Learning Works at BitCode",
-  description:
-    "See how BitCode turns explanations into active coding, independent attempts, useful debugging, review, and steady progress.",
-  alternates: { canonical: "/teaching-method" },
-};
+export const metadata = pageMetadata(
+  "/teaching-method",
+  "How We Teach Coding",
+  "See how BitCode turns explanations into active coding, independent attempts, useful debugging, review, and steady progress.",
+);
 
 export default function TeachingMethodPage() {
   const classBenefits = [

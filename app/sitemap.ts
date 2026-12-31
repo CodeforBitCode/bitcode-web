@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/contact",
     "/links",
   ].map((path) => ({
-    url: `${siteUrl}${path}`,
+    url: new URL(path || "/", siteUrl).href,
     changeFrequency: path === "" ? "weekly" : "monthly",
     priority:
       path === "" ? 1 : path === "/courses" || path === "/contact" ? 0.9 : 0.7,

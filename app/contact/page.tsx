@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/data/metadata";
 import { ContactForm } from "@/components/ContactForm";
 import { CheckIcon, MailIcon, MessageIcon } from "@/components/Icons";
 import { PageHero } from "@/components/PageHero";
 import { siteConfig, whatsappUrl } from "@/data/site";
 
-export const metadata: Metadata = {
-  title: "Course Guidance and Contact",
-  description:
-    "Tell BitCode about the learner’s starting point, current experience, and goal to receive practical coding path guidance.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata = pageMetadata(
+  "/contact",
+  "Contact BitCode for Coding Course Guidance",
+  "Tell BitCode about the learner’s starting point, current experience, and goal to receive practical coding path guidance.",
+);
 
 export default function ContactPage() {
   const shareItems = [

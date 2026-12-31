@@ -23,27 +23,6 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: siteConfig.founder }],
   creator: siteConfig.founder,
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    siteName: "BitCode",
-    title: "BitCode",
-    description: siteConfig.description,
-    images: [
-      {
-        url: "/og.jpg",
-        width: 1200,
-        height: 630,
-        alt: "BitCode — Understand. Practise. Build.",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "BitCode",
-    description: siteConfig.description,
-    images: ["/og.jpg"],
-  },
   icons: {
     icon: [{ url: "/icon.png", type: "image/png", sizes: "192x192" }],
     apple: [
@@ -70,7 +49,7 @@ export default function RootLayout({
         </a>
         <BrandIntro />
         <Header />
-        <main id="main-content" className="page-transition">
+        <main id="main-content" tabIndex={-1} className="page-transition">
           {children}
         </main>
         <Footer />

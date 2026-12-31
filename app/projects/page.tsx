@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/data/metadata";
 import { CTASection } from "@/components/CTASection";
 import { CheckIcon, CodeIcon } from "@/components/Icons";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { sampleGuidedProjects } from "@/data/bitcode";
 
-export const metadata: Metadata = {
-  title: "Guided Coding Projects for Students",
-  description:
-    "Explore realistic guided project formats across web development, JavaScript, Python, logic, and college project work.",
-  alternates: { canonical: "/projects" },
-};
+export const metadata = pageMetadata(
+  "/projects",
+  "Guided Coding Projects for Students",
+  "Explore realistic guided project formats across web development, JavaScript, Python, logic, and college project work.",
+);
 
 const featuredProjects = sampleGuidedProjects.slice(0, 6);
 const projectVisualClasses = [

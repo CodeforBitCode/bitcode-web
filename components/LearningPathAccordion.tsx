@@ -70,6 +70,7 @@ export function LearningPathAccordion({
               role="region"
               aria-labelledby={triggerId}
               aria-hidden={!isOpen}
+              inert={!isOpen}
             >
               <div className="learning-path__panel-inner">
                 <ul>

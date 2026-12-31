@@ -108,7 +108,7 @@ export function LearningShowcase() {
           disabled={reducedMotion}
           aria-label={
             reducedMotion
-              ? "Automatic playback disabled by reduced-motion preference"
+              ? "Motion off due to reduced-motion preference"
               : undefined
           }
         >
