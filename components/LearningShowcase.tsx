@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CheckIcon, CodeIcon, SparkIcon } from "./Icons";
-import { TechMotionGraphic } from "./TechMotionGraphic";
+
+const MotionGraphic = lazy(() =>
+  import("./TechMotionGraphic").then(({ TechMotionGraphic }) => ({ default: TechMotionGraphic })),
+);
 
 const slides = [
   {
@@ -33,6 +36,7 @@ export function LearningShowcase() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [loadGraphic, setLoadGraphic] = useState(false);
   const [inView, setInView] = useState(false);
   const [documentVisible, setDocumentVisible] = useState(true);
 
@@ -41,7 +45,10 @@ export function LearningShowcase() {
     const updatePreference = () => setReducedMotion(media.matches);
     const updateVisibility = () => setDocumentVisible(!document.hidden);
     const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        if (entry.isIntersecting) setLoadGraphic(true);
+      },
       { rootMargin: "120px", threshold: 0.01 },
     );
 
@@ -81,7 +88,11 @@ export function LearningShowcase() {
           setPaused(false);
       }}
     >
-      <TechMotionGraphic className="learning-showcase__motion" />
+      {loadGraphic && (
+        <Suspense fallback={null}>
+          <MotionGraphic className="learning-showcase__motion" />
+        </Suspense>
+      )}
       <div className="learning-showcase__toolbar">
         <span>
           <i />

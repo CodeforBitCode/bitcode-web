@@ -1,5 +1,6 @@
 "use client";
 
+import { useSubmission } from "@/components/useSubmission";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { enquiryStatuses, type EnquiryStatus } from "@/lib/enquiries/status";
@@ -13,6 +14,7 @@ const labels: Record<EnquiryStatus, string> = {
 };
 
 export function EnquiryStatusForm({ id, status }: { id: string; status: EnquiryStatus }) {
+  const submit = useSubmission();
   const router = useRouter();
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
@@ -20,8 +22,9 @@ export function EnquiryStatusForm({ id, status }: { id: string; status: EnquiryS
     event.preventDefault();
     setState("saving");
     const data = new FormData(event.currentTarget);
-    try {
+    await submit(async (signal) => {
       const response = await fetch(`/api/admin/enquiries/${id}/status`, {
+        signal,
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: data.get("status") }),
@@ -37,16 +40,16 @@ export function EnquiryStatusForm({ id, status }: { id: string; status: EnquiryS
       }
       setState("saved");
       router.refresh();
-    } catch {
+    }, () => {
       setState("error");
-    }
+    });
   }
 
   return (
     <form className="admin-status-form" onSubmit={handleSubmit}>
       <label>
         Status
-        <select name="status" defaultValue={status} onChange={() => setState("idle")}>
+        <select disabled={state === "saving"} name="status" defaultValue={status} onChange={() => setState("idle")}>
           {enquiryStatuses.map((value) => (
             <option key={value} value={value}>
               {labels[value]}

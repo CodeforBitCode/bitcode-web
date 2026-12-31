@@ -1,6 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+
+let observer: IntersectionObserver | undefined;
+
+function observe(element: HTMLDivElement) {
+  observer ??= new IntersectionObserver((entries, shared) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      shared.unobserve(entry.target);
+      entry.target.classList.add("is-visible");
+    }
+  }, { threshold: 0.12 });
+  observer.observe(element);
+  return () => observer?.unobserve(element);
+}
 
 export function Reveal({
   children,
@@ -12,28 +26,15 @@ export function Reveal({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!ref.current) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setVisible(true);
-        observer.disconnect();
-      },
-      { threshold: 0.12 },
-    );
-
-    observer.observe(ref.current);
-    return () => observer.disconnect();
+    if (ref.current) return observe(ref.current);
   }, []);
 
   return (
     <div
       ref={ref}
-      className={`reveal ${visible ? "is-visible" : ""} ${className}`.trim()}
+      className={`reveal ${className}`.trim()}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}

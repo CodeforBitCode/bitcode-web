@@ -1,3 +1,6 @@
+import { navItems } from "./navigation";
+export { navItems };
+
 export const siteConfig = {
   name: "BitCode",
   businessName: "BitCode Technologies",
@@ -14,15 +17,6 @@ export const defaultWhatsappMessage =
 
 export const whatsappUrl = (message = defaultWhatsappMessage) =>
   `https://wa.me/${siteConfig.phoneRaw}?text=${encodeURIComponent(message)}`;
-
-export const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/courses", label: "Courses" },
-  { href: "/teaching-method", label: "Method" },
-  { href: "/projects", label: "Projects" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-] as const;
 
 export const footerItems = [
   ...navItems,

@@ -1,4 +1,4 @@
-import { neon } from "@neondatabase/serverless";
+import { neon, neonConfig } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
 
@@ -10,6 +10,15 @@ export class DatabaseConfigurationError extends Error {
 }
 
 function createDatabase(connectionString: string) {
+  // A fresh deadline per HTTP call, including transactions on warm instances.
+  neonConfig.fetchFunction = (url: string, init: RequestInit) => {
+    const deadline = AbortSignal.timeout(5000);
+    return fetch(url, {
+      ...init,
+      cache: "no-store",
+      signal: init.signal ? AbortSignal.any([deadline, init.signal]) : deadline,
+    });
+  };
   return drizzle({ client: neon(connectionString), schema });
 }
 

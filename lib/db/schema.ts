@@ -302,3 +302,14 @@ export const enquiries = pgTable(
     index("enquiries_email_idx").on(table.email),
   ],
 );
+
+// Short-lived, pseudonymous counters shared by all serverless instances.
+export const requestLimits = pgTable(
+  "request_limits",
+  {
+    bucket: text("bucket").primaryKey(),
+    hits: integer("hits").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("request_limits_expiry_idx").on(table.expiresAt)],
+);
