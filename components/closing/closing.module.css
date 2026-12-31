@@ -1,0 +1,441 @@
+.note,
+.faq,
+.play,
+.invite {
+  padding-block: clamp(56px, 7vw, 108px);
+  background: white;
+  color: #071935;
+}
+.split,
+.game {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: 6%;
+}
+.label,
+.bar,
+.caption {
+  font:
+    700 13px/1.5 Consolas,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.label {
+  color: #076962;
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 12px;
+}
+.label:before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: #24c9be;
+}
+.note blockquote {
+  margin: -0.15em 0 0.55em;
+  font:
+    normal clamp(36px, 4.5vw, 68px)/1.07 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.note em {
+  position: relative;
+}
+.note em:after {
+  content: "";
+  position: absolute;
+  inset: 95% 0 auto;
+  height: 0.12em;
+  border-top: 4px solid #22c7b6;
+  border-radius: 50%;
+  transform: rotate(-4deg);
+}
+.byline {
+  color: #51617a;
+}
+.byline strong {
+  color: #071935;
+  margin-right: 10px;
+}
+.play {
+  background: #071935;
+  color: white;
+  scroll-margin-top: 75px;
+}
+.game {
+  grid-template-columns: 1.16fr 1fr;
+  gap: 8%;
+  align-items: center;
+}
+.play .label,
+.task em,
+.feedback strong {
+  color: var(--cyan);
+}
+.task h2,
+.faq h2,
+.invite h2 {
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 750;
+  letter-spacing: -0.065em;
+  line-height: 1;
+  margin: 18px 0;
+}
+.task em,
+.invite em {
+  font:
+    italic 1.09em/0.9 Georgia,
+    serif;
+}
+.task p,
+.invite p,
+.faq p {
+  font-size: 18px;
+  line-height: 1.5;
+  max-width: 46ch;
+  margin-bottom: 24px;
+}
+.task p {
+  color: #d3e0ef;
+}
+.board {
+  border: 1px solid #375474;
+  background: #10294b;
+  border-radius: 12px;
+  padding: 0 5%;
+  color: #b4cce6;
+}
+.bar,
+.controls,
+.base,
+.faq summary,
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bar {
+  padding: 15px 0;
+  color: white;
+}
+.bar > span + span {
+  font: 22px Arial;
+  color: #617ca0;
+  letter-spacing: 4px;
+}
+.gold,
+.star {
+  color: #ffcf57;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  position: relative;
+  background: #071935;
+  outline: 1px solid #345173;
+}
+.grid i {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  outline: 1px solid #263f61;
+}
+.grid i:before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  background: #435977;
+  border-radius: 50%;
+}
+.star,
+.bot {
+  position: absolute;
+  width: calc(100% / 7);
+  padding: 2%;
+  display: flex;
+}
+.bot {
+  color: var(--cyan);
+  transition:
+    left 0.32s ease,
+    top 0.16s ease;
+}
+.bot svg,
+.stairs svg {
+  width: 100%;
+}
+.caption {
+  text-align: center;
+  padding: 18px 0;
+  font-size: 12px;
+}
+.editor {
+  display: block;
+  border-left: 3px solid var(--cyan);
+  background: #10294b;
+  padding: 16px 24px;
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 2;
+}
+.editor b {
+  color: #ffcf57;
+}
+.editor input {
+  color: white;
+  background: #071935;
+  border: 1px dashed var(--cyan);
+  width: 2em;
+  height: 2em;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 5px;
+  text-align: center;
+  margin-inline: 6px;
+}
+.editor input::placeholder {
+  color: var(--cyan);
+}
+.editor input:focus {
+  outline: 2px solid white;
+}
+.controls {
+  justify-content: start;
+  gap: 20px;
+  margin-top: 20px;
+}
+.controls button {
+  cursor: pointer;
+}
+.controls button + button {
+  border: none;
+  background: none;
+  padding: 12px 4px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.action,
+.faq a {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  font-weight: 700;
+}
+.action {
+  background: var(--cyan);
+  border: none;
+  color: #071935;
+  padding: 14px 24px;
+  border-radius: 7px;
+  transition: transform 0.18s;
+}
+.action svg,
+.faq a svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.18s;
+}
+.action:hover {
+  transform: translateY(-3px);
+}
+.action:hover svg,
+.faq a:hover svg {
+  transform: translateX(4px);
+}
+.feedback p {
+  margin: 14px 0 0;
+  font-size: 16px;
+}
+.faq a {
+  color: #076962;
+  margin-top: 12px;
+}
+.faq details {
+  border-top: 1px solid #c5d3df;
+}
+.faq details:last-child {
+  border-bottom: 1px solid #c5d3df;
+}
+.faq summary {
+  cursor: pointer;
+  gap: 18px;
+  font-size: clamp(18px, 1.6vw, 23px);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  padding: 23px 0;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary:after {
+  content: "+";
+  font: 26px monospace;
+  color: #076962;
+  transition: transform 0.2s;
+}
+.faq details[open] summary:after {
+  transform: rotate(45deg);
+}
+.faq summary:hover {
+  color: #076962;
+}
+.faq p {
+  color: #485d75;
+  max-width: 60ch;
+}
+.invite {
+  background: #94f2e3;
+  position: relative;
+  overflow: hidden;
+}
+.invite h2 {
+  margin-top: 0;
+  font-size: clamp(44px, 6vw, 94px);
+}
+.invite p {
+  color: #173654;
+  max-width: min(49ch, 55%);
+}
+.invite .action {
+  background: #071935;
+  color: white;
+}
+.stairs {
+  position: absolute;
+  bottom: -1px;
+  right: 0;
+  width: min(42%, 690px);
+  color: #020b1e;
+  line-height: 0;
+}
+.stairs svg:first-child {
+  width: 16%;
+  position: absolute;
+  left: 67%;
+  bottom: 83%;
+  color: #284caa;
+}
+.footer.footer {
+  padding: 60px 0 24px;
+  color: #b8cbe1;
+  background: #020b1e;
+  border: 0;
+}
+.links {
+  align-items: start;
+  gap: 32px;
+  padding-bottom: 42px;
+}
+.links nav,
+.links address {
+  display: grid;
+  gap: 10px 48px;
+  color: white;
+  font-style: normal;
+}
+.links nav {
+  grid-template-columns: repeat(2, auto);
+}
+.footer a:hover {
+  color: var(--cyan);
+}
+.base {
+  gap: 14px;
+  font-size: 14px;
+  border-top: 1px solid #2a3954;
+  padding-top: 22px;
+}
+@media (max-width: 840px) {
+  .split,
+  .game {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .game {
+    max-width: 560px;
+  }
+  .board {
+    width: 100%;
+    max-width: 460px;
+    justify-self: center;
+  }
+  .faq br {
+    display: none;
+  }
+  .invite p {
+    max-width: 42ch;
+  }
+  .invite {
+    padding-bottom: 120px;
+  }
+  .stairs {
+    width: 54%;
+    max-width: 320px;
+  }
+  .links {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 540px) {
+  .play {
+    padding-block: 32px;
+  }
+  .game {
+    gap: 22px;
+  }
+  .bar,
+  .caption {
+    padding: 8px 0;
+    font-size: 11px;
+  }
+  .task h2 {
+    margin: 8px 0;
+    font-size: 38px;
+  }
+  .task p,
+  .faq p,
+  .invite p {
+    font-size: 16px;
+    margin-bottom: 15px;
+  }
+  .editor {
+    padding: 10px 14px;
+  }
+  .controls {
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .action {
+    padding: 13px 16px;
+  }
+  .links {
+    display: grid;
+  }
+  .base {
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .links nav {
+    gap: 14px 46px;
+  }
+  .byline strong {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot,
+  .action,
+  .action svg,
+  .faq a svg,
+  .faq summary:after {
+    transition: none;
+  }
+}
+.editor {
+  white-space: pre-wrap;
+}
