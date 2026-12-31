@@ -3,7 +3,7 @@ import { test as base } from "@playwright/test";
 // WebKit upgrades even loopback HTTP assets to HTTPS. Keep all other CSP
 // directives and production responses intact on the local HTTP test server.
 export const test = base.extend({
-  page: async ({ page, browserName, baseURL }, use) => {
+  page: async ({ page, browserName, baseURL }, runTest) => {
     if (browserName === "webkit" && baseURL?.startsWith("http://127.0.0.1:")) {
       await page.route(baseURL + "/**", async route => {
         if (route.request().resourceType() !== "document") return route.fallback();
@@ -14,7 +14,7 @@ export const test = base.extend({
         await route.fulfill({ response, headers });
       });
     }
-    await use(page);
+    await runTest(page);
   },
 });
 export { expect } from "@playwright/test";

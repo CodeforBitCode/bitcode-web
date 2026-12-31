@@ -11,7 +11,7 @@ export function pageMetadata(path: string, title: string, description: string): 
     alt: "BitCode — Understand. Practise. Build.",
   };
   return {
-    title,
+    title: { absolute: fullTitle },
     description,
     alternates: { canonical: url },
     openGraph: {
