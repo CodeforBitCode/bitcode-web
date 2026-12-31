@@ -1,3 +1,4 @@
+import { Workspace } from "@/components/business/Workspace";
 import { EnquiryExcel } from "@/components/admin/EnquiryExcel";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -42,7 +43,8 @@ export default async function AdminEnquiriesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requirePagePermission("enquiries:manage");
+  const session = await requirePagePermission("enquiries:manage");
+  if(session.roles.includes("admin")) return <Workspace view="enquiries" />;
   const raw = await searchParams;
   const parsed = enquiryListQuerySchema.safeParse({
     q: first(raw.q),

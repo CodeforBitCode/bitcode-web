@@ -67,3 +67,13 @@ test("staff routes require a session and rejected login is announced", async ({ 
   await expect(page.locator("form").getByRole("alert")).toBeVisible();
   await expect(page).toHaveURL(/\/admin\/login/);
 });
+
+test("business and financial routes require a staff session", async ({ page, request }) => {
+  const response = await request.post("/api/admin/business", { data: {} });
+  expect(response.status()).toBe(401);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  for (const path of ["/admin", "/admin/students", "/admin/past", "/admin/analytics"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/admin\/login/);
+  }
+});
