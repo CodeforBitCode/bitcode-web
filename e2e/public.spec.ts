@@ -116,8 +116,13 @@ test("Arcade hints, three solutions and replay", async ({ page }) => {
 
 test("homepage demo and footer navigation", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("link", { name: "Try the demo" }).click();
-  await expect(page).toHaveURL(/#play$/);
+  const hero = page.locator(".signal-hero");
+  await expect(hero.getByText("View courses")).toHaveCount(0);
+  await expect(hero.getByRole("link")).toHaveCount(3);
+  await expect(hero.locator(".signal-audience__arrow")).toHaveCount(0);
+  const arcade = page.getByRole("region", { name: "BitCode coding challenge" });
+  await arcade.getByRole("button", { name: "Try the demo" }).click();
+  await expect(arcade.getByRole("textbox")).toBeFocused();
   await expect(page.getByRole("button", { name: /run code/i })).toBeInViewport();
 
   const footer = page.getByRole("contentinfo");

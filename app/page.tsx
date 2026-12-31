@@ -12,7 +12,6 @@ import {
 } from "@/components/Icons";
 import { LearningShowcase } from "@/components/LearningShowcase";
 import { Challenge } from "@/components/closing/Challenge";
-import { Bit } from "@/components/closing/Bit";
 import { ProjectPreview } from "@/components/ProjectPreview";
 import { PuzzleMark } from "@/components/PuzzleMark";
 import { Reveal } from "@/components/Reveal";
@@ -29,19 +28,19 @@ const audiences = [
   {
     icon: <RocketIcon />,
     title: "Beginners",
-    text: "Write your first program.",
+    text: "Start strong. Code with confidence.",
     href: "/courses#coding-for-absolute-beginners",
   },
   {
     icon: <SchoolIcon />,
-    title: "School students",
-    text: "Learn through workshops.",
+    title: "School Learners",
+    text: "Build skills. Solve real problems.",
     href: "/courses#coding-programs-for-schools",
   },
   {
     icon: <BriefcaseIcon />,
-    title: "College students",
-    text: "Get help with labs and projects.",
+    title: "College Learners",
+    text: "Go deeper. Build the future.",
     href: "/courses#college-coding-support",
   },
 ];
@@ -77,14 +76,6 @@ export default function Home() {
               Mentor-led coding for students. Build websites, games and apps you
               can explain.
             </p>
-            <div className="signal-actions">
-              <a href="#play" className="button button--primary">
-                <Bit /> Try the demo
-              </a>
-              <Button href="/courses" variant="secondary">
-                View courses <ArrowIcon />
-              </Button>
-            </div>
             <nav
               className="signal-audience"
               aria-label="Choose a learning path"
@@ -97,11 +88,11 @@ export default function Home() {
                   key={audience.title}
                 >
                   <span className="signal-audience__icon">{audience.icon}</span>
+                  <i aria-hidden="true" />
                   <span className="signal-audience__copy">
                     <strong>{audience.title}</strong>
                     <small>{audience.text}</small>
                   </span>
-                  <ArrowIcon className="signal-audience__arrow" />
                 </Link>
               ))}
             </nav>
