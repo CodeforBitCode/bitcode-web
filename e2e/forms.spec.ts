@@ -40,8 +40,12 @@ for (const status of [201, 429, 503]) {
   });
 }
 
-test("invalid local API requests are rejected before persistence", async ({ request }) => {
-  const response = await request.post("/api/enquiries", { data: {} });
+test("invalid local API requests are rejected before persistence", async ({ request, baseURL }) => {
+  const denied = await request.post("/api/enquiries", { data: {} });
+  expect(denied.status()).toBe(403);
+  const response = await request.post("/api/enquiries", {
+    headers: { Origin: baseURL! }, data: {},
+  });
   expect(response.status()).toBe(422);
   expect((await response.json()).success).toBe(false);
 });
