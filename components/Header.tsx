@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { navItems } from "@/data/site";
+import { navItems } from "@/data/navigation";
 import { Logo } from "./Logo";
 import { ArrowIcon, CloseIcon, MenuIcon } from "./Icons";
 

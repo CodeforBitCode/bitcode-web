@@ -1,5 +1,6 @@
 "use client";
 
+import { useSubmission } from "@/components/useSubmission";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { learningPathTitles, siteConfig, whatsappUrl } from "@/data/site";
 import { ArrowIcon, MailIcon, MessageIcon } from "./Icons";
@@ -12,6 +13,7 @@ type FormStatus = {
 };
 
 export function ContactForm() {
+  const submit = useSubmission();
   const [status, setStatus] = useState<FormStatus>({ type: "idle" });
   const courseRef = useRef<HTMLSelectElement>(null);
 
@@ -32,7 +34,13 @@ export function ContactForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = Object.fromEntries(new FormData(event.currentTarget));
+    if (status.persisted) return;
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    const unchanged = () => {
+      const current = new FormData(form);
+      return Object.entries(data).every(([key, value]) => current.get(key) === value);
+    };
     const summary = [
       "Hi BitCode, I’m interested in coding guidance.",
       "",
@@ -53,8 +61,9 @@ export function ContactForm() {
 
     setStatus({ type: "saving" });
 
-    try {
+    await submit(async (signal) => {
       const response = await fetch("/api/enquiries", {
+        signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -68,14 +77,16 @@ export function ContactForm() {
         }),
       });
 
+      if (!unchanged()) return setStatus({ type: "idle" });
       setStatus({
         type: "ready",
         persisted: response.ok,
         ...contactOptions,
       });
-    } catch {
+    }, () => {
+      if (!unchanged()) return setStatus({ type: "idle" });
       setStatus({ type: "ready", persisted: false, ...contactOptions });
-    }
+    });
   }
 
   return (
@@ -84,6 +95,9 @@ export function ContactForm() {
       action="/api/enquiries"
       method="post"
       onSubmit={handleSubmit}
+      onInput={() => {
+        if (status.type === "ready") setStatus({ type: "idle" });
+      }}
     >
       <div className="form-heading">
         <span>Tell us a little about the learner</span>
@@ -164,7 +178,7 @@ export function ContactForm() {
       <button
         className="button button--primary form-submit"
         type="submit"
-        disabled={status.type === "saving"}
+        disabled={status.type === "saving" || status.persisted}
       >
         {status.type === "saving" ? "Saving enquiry…" : "Continue enquiry"}{" "}
         <ArrowIcon />

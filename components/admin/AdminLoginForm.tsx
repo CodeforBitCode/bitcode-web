@@ -1,9 +1,11 @@
 "use client";
 
+import { useSubmission } from "@/components/useSubmission";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 export function AdminLoginForm() {
+  const submit = useSubmission();
   const router = useRouter();
   const [state, setState] = useState<"idle" | "submitting" | "error">("idle");
 
@@ -12,8 +14,9 @@ export function AdminLoginForm() {
     setState("submitting");
     const data = new FormData(event.currentTarget);
 
-    try {
+    await submit(async (signal) => {
       const response = await fetch("/api/admin/login", {
+        signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: data.get("email"), password: data.get("password") }),
@@ -24,9 +27,9 @@ export function AdminLoginForm() {
       }
       router.replace("/admin/enquiries");
       router.refresh();
-    } catch {
+    }, () => {
       setState("error");
-    }
+    });
   }
 
   return (

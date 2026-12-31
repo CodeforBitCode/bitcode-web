@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { hasPermission, type Permission } from "./roles";
@@ -24,12 +25,12 @@ export async function findAuthenticatedSession(
   return session;
 }
 
-export async function getCurrentSession() {
+export const getCurrentSession = cache(async function getCurrentSession() {
   const cookieStore = await cookies();
   return findAuthenticatedSession(
     cookieStore.get(sessionCookieName)?.value ?? null,
   );
-}
+});
 
 export async function requirePagePermission(permission: Permission) {
   const session = await getCurrentSession();

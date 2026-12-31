@@ -12,6 +12,18 @@ export type EnquiryListFilters = {
   page: number;
 };
 
+async function retryRead<T>(read: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await read();
+    } catch (error) {
+      if (attempt >= 2 || !(error instanceof Error) ||
+          !/fetch failed|Error connecting to database|timeout/i.test(error.message)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 150 * 2 ** attempt));
+    }
+  }
+}
+
 function escapeLike(value: string) {
   return value.replace(/[\\%_]/g, "\\$&");
 }
@@ -36,11 +48,7 @@ export async function listAdminEnquiries(filters: EnquiryListFilters) {
 
   const where = conditions.length ? and(...conditions) : undefined;
   const database = getDb();
-  const totals = await database.select({ total: count() }).from(enquiries).where(where);
-  const total = totals[0]?.total ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / adminEnquiriesPageSize));
-  const page = Math.min(filters.page, totalPages);
-  const items = await database
+  const fetchPage = (page: number) => database
     .select({
       id: enquiries.id,
       name: enquiries.name,
@@ -59,6 +67,15 @@ export async function listAdminEnquiries(filters: EnquiryListFilters) {
     .orderBy(desc(enquiries.createdAt), desc(enquiries.id))
     .limit(adminEnquiriesPageSize)
     .offset((page - 1) * adminEnquiriesPageSize);
+
+  const [totals, requested] = await retryRead(() => database.batch([
+    database.select({ total: count() }).from(enquiries).where(where),
+    fetchPage(filters.page),
+  ]));
+  const total = totals[0]?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / adminEnquiriesPageSize));
+  const page = Math.min(filters.page, totalPages);
+  const items = page === filters.page ? requested : await fetchPage(page);
 
   return {
     items,

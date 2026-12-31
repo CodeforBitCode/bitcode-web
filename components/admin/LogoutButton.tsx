@@ -1,25 +1,27 @@
 "use client";
 
+import { useSubmission } from "@/components/useSubmission";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export function LogoutButton() {
+  const submit = useSubmission();
   const router = useRouter();
   const [state, setState] = useState<"idle" | "submitting" | "error">("idle");
 
   async function logout() {
     setState("submitting");
-    try {
-      const response = await fetch("/api/admin/logout", { method: "POST" });
+    await submit(async (signal) => {
+      const response = await fetch("/api/admin/logout", { signal, method: "POST" });
       if (!response.ok) {
         setState("error");
         return;
       }
       router.replace("/admin/login");
       router.refresh();
-    } catch {
+    }, () => {
       setState("error");
-    }
+    });
   }
 
   return (
