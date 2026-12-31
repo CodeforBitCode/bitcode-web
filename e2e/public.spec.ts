@@ -50,9 +50,9 @@ for (const path of routes) {
 test("keyboard navigation and course enquiry", async ({ page, browserName }) => {
   await page.goto("/");
   // WebKit may skip links when full keyboard access is disabled.
-  if (browserName === "webkit") await page.locator('a[href="#main-content"]').focus();
+  if (browserName === "webkit") await page.getByRole("link", { name: /skip to content/i }).focus();
   else await page.keyboard.press("Tab");
-  await expect(page.locator('a[href="#main-content"]')).toBeFocused();
+  await expect(page.getByRole("link", { name: /skip to content/i })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
   const menu = page.getByRole("button", { name: /open menu/i });
@@ -94,4 +94,18 @@ test("crawl files, social image and course data", async ({ request, page }) => {
   }
   const image = await page.locator('meta[property="og:image"]').getAttribute("content");
   expect((await request.get(new URL(image!).pathname)).headers()["content-type"]).toMatch(/^image\//);
+});
+
+test("Arcade hints, three solutions and replay", async ({ page }) => {
+  await page.goto("/");
+  const game = page.getByRole("region", { name: /coding challenge/i });
+  await game.getByRole("button", { name: /show hint/i }).click();
+  await expect(game.getByRole("status")).not.toBeEmpty();
+  for (const answer of ["4", "2", "3"]) {
+    await game.getByRole("textbox").fill(answer);
+    await game.getByRole("button", { name: /run code/i }).click();
+    await expect(game.getByRole("status")).toContainText(/got it/i);
+    await game.getByRole("button", { name: /next challenge|play again/i }).click();
+  }
+  await expect(game.getByRole("textbox")).toHaveValue("");
 });
