@@ -1,13 +1,18 @@
-const publicKeys = Object.keys(process.env).filter((key) => key.startsWith("NEXT_PUBLIC_"));
-if (publicKeys.some((key) => key !== "NEXT_PUBLIC_SITE_URL" && !/^NEXT_PUBLIC_VERCEL_(URL|ENV|TARGET_ENV|PROJECT_PRODUCTION_URL|BRANCH_URL|REGION|GIT_[A-Z_]+)$/.test(key))) {
-  throw new Error("Unexpected public environment variable. Review before exposing it.");
+import type { NextConfig } from "next";
+
+// Vercel injects additional public metadata. Remove unapproved values before
+// Next collects public variables instead of rejecting the whole deployment.
+for (const key of Object.keys(process.env)) {
+  if (key.startsWith("NEXT_PUBLIC_") && key !== "NEXT_PUBLIC_SITE_URL") {
+    delete process.env[key];
+  }
 }
 const canonical = process.env.NEXT_PUBLIC_SITE_URL;
 if (canonical && !/^https?:\/\/[a-z0-9.-]+(:[0-9]+)?\/?$/i.test(canonical)) {
   throw new Error("Expected a public site origin without credentials, path or query.");
 }
 
-import type { NextConfig } from "next";
+
 
 const scriptSource =
   process.env.NODE_ENV === "development"
