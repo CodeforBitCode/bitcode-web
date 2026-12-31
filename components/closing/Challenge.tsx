@@ -38,61 +38,72 @@ export function Challenge() {
   return (
     <section id="play" className={s.play} aria-label="BitCode coding challenge">
       <div className={"container " + s.game}>
-        <div className={s.board}>
-          <div className={s.bar}>
-            <span>BitCode Arcade</span>
-            <span role="img" aria-label={`${index + Number(!!solved)} stars collected`}>
-              {lessons.map((l, i) => (
-                <span
-                  aria-hidden="true"
-                  key={l.title}
-                  className={i < index + Number(!!solved) ? s.gold : ""}
-                >
-                  ★
-                </span>
-              ))}
-            </span>
-          </div>
-          <div
-            className={s.grid}
-            role="img"
-            aria-label={`Bit starts at column ${level.x + 1}, row ${level.y + 1}. Star at column ${level.goal + 1}, row ${level.row + 1}. Count rows from the top.`}
-          >
-            {Array.from({ length: 28 }, (_, i) => (
-              <i key={i} />
-            ))}
-            {!solved && (
-              <svg
-                className={s.star}
-                style={{
-                  left: (level.goal * 100) / 7 + "%",
-                  top: level.row * 25 + "%",
-                }}
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M10 2h4v4h2v2h6v4h-2v2h-2v4h2v4h-4v-2h-2v-2h-4v2H8v2H4v-4h2v-4H4v-2H2V8h6V6h2z" />
-              </svg>
-            )}
+        <div className={s.arcade}>
+          <div className={s.board}>
+            <div className={s.bar}>
+              <span>BitCode Arcade</span>
+              <span role="img" aria-label={`${index + Number(!!solved)} stars collected`}>
+                {lessons.map((l, i) => (
+                  <span
+                    aria-hidden="true"
+                    key={l.title}
+                    className={i < index + Number(!!solved) ? s.gold : ""}
+                  >
+                    ★
+                  </span>
+                ))}
+              </span>
+            </div>
             <div
-              className={s.bot}
-              style={{
-                left: (position.x * 100) / 7 + "%",
-                top: position.y * 25 + "%",
-                transitionDelay:
-                  result && level.y !== level.row ? "160ms, 0ms" : "0ms",
-                color: solved ? "#ffcf57" : undefined,
-              }}
+              className={s.grid}
+              role="img"
+              aria-label={`Bit starts at column ${level.x + 1}, row ${level.y + 1}. Star at column ${level.goal + 1}, row ${level.row + 1}. Count rows from the top.`}
             >
-              <Bit />
+              {Array.from({ length: 28 }, (_, i) => (
+                <i key={i} />
+              ))}
+              {!solved && (
+                <svg
+                  className={s.star}
+                  style={{
+                    left: (level.goal * 100) / 7 + "%",
+                    top: level.row * 25 + "%",
+                  }}
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M10 2h4v4h2v2h6v4h-2v2h-2v4h2v4h-4v-2h-2v-2h-4v2H8v2H4v-4h2v-4H4v-2H2V8h6V6h2z" />
+                </svg>
+              )}
+              <div
+                className={s.bot}
+                style={{
+                  left: (position.x * 100) / 7 + "%",
+                  top: position.y * 25 + "%",
+                  transitionDelay:
+                    result && level.y !== level.row ? "160ms, 0ms" : "0ms",
+                  color: solved ? "#ffcf57" : undefined,
+                }}
+              >
+                <Bit />
+              </div>
             </div>
           </div>
           <div className={s.caption}>
-            {solved
-              ? last
-                ? "All three stars collected!"
-                : "Star collected!"
-              : "Land on the star"}
+            {solved ? (
+              last ? "All three stars collected!" : "Star collected!"
+            ) : (
+              <button
+                type="button"
+                className="button button--primary"
+                onClick={() => {
+                  input.current?.focus({ preventScroll: true });
+                  input.current?.scrollIntoView({ block: "center" });
+                }}
+              >
+                <Bit /> Try the demo
+              </button>
+            )}
           </div>
         </div>
         <div className={s.task}>
