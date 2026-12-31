@@ -102,3 +102,30 @@ export async function updateEnquiryStatus(
     });
   return updated ?? null;
 }
+
+export async function importEnquiries(
+  rows: import("./validation").EnquirySubmission[],
+) {
+  const db = getDb().$client;
+  // Serialize imports so simultaneous uploads cannot create duplicate enquiries.
+  const [, saved] = await db.transaction(
+    [
+      db`select pg_advisory_xact_lock(729403190)`,
+      db`
+      with incoming as (
+        select distinct * from jsonb_to_recordset(${JSON.stringify(rows)}::jsonb)
+        as x(name text, email text, phone text, "studentAgeOrClass" text, "learningPathInterest" text, message text)
+      )
+      insert into enquiries (name,email,phone,student_age_or_class,learning_path_interest,message,source)
+      select name,email,phone,"studentAgeOrClass","learningPathInterest",message,'excel'
+      from incoming i where not exists (
+        select 1 from enquiries e where e.email=i.email and e.name=i.name and e.phone=i.phone
+        and e.student_age_or_class=i."studentAgeOrClass" and e.learning_path_interest=i."learningPathInterest"
+        and e.message=i.message
+      ) returning id
+    `,
+    ],
+    { isolationLevel: "ReadCommitted" },
+  );
+  return saved.length;
+}

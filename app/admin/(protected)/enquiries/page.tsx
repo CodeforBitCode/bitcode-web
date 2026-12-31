@@ -1,3 +1,4 @@
+import { EnquiryExcel } from "@/components/admin/EnquiryExcel";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EnquiryStatusForm } from "@/components/admin/EnquiryStatusForm";
@@ -63,8 +64,9 @@ export default async function AdminEnquiriesPage({
         <div>
           <span className="eyebrow">Operations</span>
           <h1>Enquiries</h1>
-          <p>{result.total} enquiry{result.total === 1 ? "" : "ies"}</p>
+          <p>{result.total} {result.total === 1 ? "enquiry" : "enquiries"}</p>
         </div>
+        <EnquiryExcel filters={filters} total={result.total} />
       </div>
 
       <form className="admin-filters" method="get">

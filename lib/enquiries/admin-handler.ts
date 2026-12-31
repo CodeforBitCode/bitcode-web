@@ -1,8 +1,13 @@
+import { importSchema } from "./import";
 import { readJson } from "@/lib/security/http";
-import { authorizeApiRequest, type ApiAuthorization } from "@/lib/auth/api-authorization";
+import {
+  authorizeApiRequest,
+  type ApiAuthorization,
+} from "@/lib/auth/api-authorization";
 import { isSameOriginRequest } from "@/lib/auth/http";
 import type { Permission } from "@/lib/auth/roles";
 import {
+  importEnquiries,
   listAdminEnquiries,
   updateEnquiryStatus,
 } from "./admin-repository";
@@ -103,4 +108,28 @@ export async function handleAdminEnquiryStatusUpdate(
     );
   }
   return Response.json({ success: true, enquiry: updated });
+}
+
+export async function handleEnquiryImport(
+  request: Request,
+  authorize: Authorize = authorizeApiRequest,
+  save = importEnquiries,
+) {
+  const rejected = authorizationError(
+    await authorize(request, "enquiries:manage"),
+  );
+  if (rejected) return rejected;
+  if (!isSameOriginRequest(request))
+    return Response.json({ success: false }, { status: 403 });
+  const body = await readJson(request, 4_000_000);
+  if (!body.ok) return body.response;
+  const parsed = importSchema.safeParse(body.data);
+  if (!parsed.success)
+    return Response.json({ success: false }, { status: 422 });
+  const inserted = await save(parsed.data);
+  return Response.json({
+    success: true,
+    inserted,
+    skipped: parsed.data.length - inserted,
+  });
 }
