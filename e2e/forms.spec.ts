@@ -12,7 +12,7 @@ for (const status of [201, 429, 503]) {
       await pending;
       await route.fulfill({ status, json: { success: status === 201 } });
     });
-    await page.goto("/contact");
+    await page.goto("/contact", { waitUntil: "networkidle" });
     const form = page.locator('form[action="/api/enquiries"]');
     const submit = form.getByRole("button");
     await submit.click();

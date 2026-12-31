@@ -48,7 +48,7 @@ for (const path of routes) {
 }
 
 test("keyboard navigation and course enquiry", async ({ page, browserName }) => {
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "networkidle" });
   // WebKit may skip links when full keyboard access is disabled.
   if (browserName === "webkit") await page.getByRole("link", { name: /skip to content/i }).focus();
   else await page.keyboard.press("Tab");
@@ -97,7 +97,7 @@ test("crawl files, social image and course data", async ({ request, page }) => {
 });
 
 test("Arcade hints, three solutions and replay", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "networkidle" });
   const game = page.getByRole("region", { name: /coding challenge/i });
   await game.getByRole("button", { name: /show hint/i }).click();
   await expect(game.getByRole("status")).not.toBeEmpty();
