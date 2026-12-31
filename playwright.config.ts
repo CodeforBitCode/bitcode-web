@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 const baseURL = "http://127.0.0.1:3419";
 export default defineConfig({
   testDir: "./e2e",
-  workers: 2,
+  workers: process.env.CI ? 3 : 2,
   forbidOnly: !!process.env.CI,
   reporter: "list",
   use: { baseURL, reducedMotion: "reduce", trace: "retain-on-failure" },

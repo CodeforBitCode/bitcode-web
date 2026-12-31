@@ -14,7 +14,7 @@ for (const path of routes) {
     expect(response?.status()).toBe(200);
     await expect(page.locator("main h1")).toHaveCount(1);
     await expect(page.locator("main h1")).toBeVisible();
-    const canonical = new URL(path, siteUrl).href;
+    const canonical = new URL(path, siteUrl).href.replace(/\/$/, "");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", canonical);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", await page.title());
@@ -66,7 +66,7 @@ test("keyboard navigation and course enquiry", async ({ page }) => {
   const trigger = page.getByRole("button", { name: new RegExp(course) });
   await trigger.press("Space");
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("link", { name: /discuss this path/i }).press("Enter");
+  await page.getByRole("region", { name: new RegExp(course) }).getByRole("link", { name: /discuss this path/i }).press("Enter");
   await expect(page.getByRole("combobox")).toHaveValue(course);
 });
 

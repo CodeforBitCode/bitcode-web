@@ -55,6 +55,6 @@ test("staff routes require a session and rejected login is announced", async ({ 
   await page.getByLabel("Email", { exact: true }).fill("qa@example.com");
   await page.getByLabel("Password").fill("mock-only-example");
   await page.getByRole("button", { name: /sign in/i }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.locator("form").getByRole("alert")).toBeVisible();
   await expect(page).toHaveURL(/\/admin\/login/);
 });
