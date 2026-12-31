@@ -38,10 +38,10 @@ export default function TestimonialsPage() {
     <>
       <PageHero
         eyebrow="Learning outcomes"
-        title="Don’t only ask what they covered. Ask what they can do."
+        title="How to spot progress in code."
       >
-        Useful progress appears in the way a learner explains, attempts, debugs,
-        and presents—not only in the number of topics completed.
+        Ask a learner to walk you through a project. Listen for how they made
+        decisions, tested ideas and fixed mistakes.
       </PageHero>
       <section className="section outcomes-page">
         <div className="container">
@@ -59,18 +59,18 @@ export default function TestimonialsPage() {
           </div>
           <Reveal>
             <div className="feedback-note">
-              <span className="eyebrow">A transparent standard</span>
-              <h2>Genuine feedback only.</h2>
+              <span className="eyebrow">Try it with a quiz app</span>
+              <h2>Can they explain a wrong score?</h2>
               <p>
-                Verified learner and parent feedback will be published here with
-                permission as the BitCode community grows. We will not use
-                invented reviews, borrowed results, or exaggerated claims.
+                Ask what happens if someone clicks the same answer twice. A
+                learner can show where the score changes, reproduce the bug, and
+                test a fix that counts each question only once.
               </p>
             </div>
           </Reveal>
         </div>
       </section>
-      <CTASection title="Ready to make progress visible?" />
+      <CTASection title="Find a project for your level." />
     </>
   );
 }

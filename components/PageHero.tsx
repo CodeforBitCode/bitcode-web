@@ -5,12 +5,10 @@ export function PageHero({
   eyebrow,
   title,
   children,
-  aside,
 }: {
   eyebrow: string;
   title: string;
   children: ReactNode;
-  aside?: ReactNode;
 }) {
   return (
     <section className="page-hero">
@@ -21,7 +19,6 @@ export function PageHero({
           <h1>{title}</h1>
           <div className="page-hero__description">{children}</div>
         </div>
-        {aside && <div className="page-hero__aside">{aside}</div>}
       </div>
     </section>
   );

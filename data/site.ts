@@ -42,7 +42,7 @@ export const learningPathTitles = [
 export const learningPaths: LearningPath[] = [
   {
     title: learningPathTitles[0],
-    subtitle: "Build the logic first, then learn to use syntax with purpose.",
+    subtitle: "Write small programs with variables, conditions and loops.",
     points: [
       "Start from zero with clear, step-by-step explanations",
       "Learn variables, conditions, loops, and basic problem solving",
@@ -53,7 +53,7 @@ export const learningPaths: LearningPath[] = [
   {
     title: learningPathTitles[1],
     subtitle:
-      "Structured workshops and batches where students participate, reason, and create.",
+      "Explore coding through hands-on workshops for your grade.",
     points: [
       "Age-aware coding programs for school learners",
       "Creative logic and participation-based activities",
@@ -86,7 +86,7 @@ export const learningPaths: LearningPath[] = [
   {
     title: learningPathTitles[4],
     subtitle:
-      "Strengthen the concepts behind labs, practicals, assignments, and project work—without blind copying.",
+      "Work through lab problems and explain the code behind your assignments.",
     points: [
       "Clarify programming concepts behind coursework",
       "Understand practical and assignment logic",
@@ -97,7 +97,7 @@ export const learningPaths: LearningPath[] = [
   {
     title: learningPathTitles[5],
     subtitle:
-      "Take an idea from rough scope to working demo through planning, coding, debugging, and presentation.",
+      "Plan, build and present a working prototype with a mentor.",
     points: [
       "Plan a realistic first version",
       "Break features into clear implementation steps",

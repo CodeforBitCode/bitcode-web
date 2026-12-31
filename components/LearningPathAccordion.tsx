@@ -2,8 +2,43 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { ArrowIcon, CheckIcon, MailIcon } from "./Icons";
+import {
+  ArrowIcon,
+  BriefcaseIcon,
+  CheckIcon,
+  CodeIcon,
+  MailIcon,
+  RocketIcon,
+  SchoolIcon,
+  SparkIcon,
+} from "./Icons";
 import { learningPaths, siteConfig } from "@/data/site";
+
+const pathIcons = [
+  RocketIcon,
+  SchoolIcon,
+  CodeIcon,
+  LogicIcon,
+  BriefcaseIcon,
+  SparkIcon,
+];
+
+function LogicIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+    >
+      <circle cx="5" cy="5" r="2.5" />
+      <circle cx="19" cy="5" r="2.5" />
+      <circle cx="5" cy="19" r="2.5" />
+      <path d="M5 8v8m14-8c0 7-14 1-14 8" />
+    </svg>
+  );
+}
 
 export function LearningPathAccordion({
   variant = "list",
@@ -25,6 +60,7 @@ export function LearningPathAccordion({
   return (
     <div className={`learning-paths learning-paths--${variant}`}>
       {learningPaths.map((path, index) => {
+        const Icon = pathIcons[index] ?? CodeIcon;
         const isOpen = openIndex === index;
         const pathId = path.title
           .toLowerCase()
@@ -51,8 +87,8 @@ export function LearningPathAccordion({
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(isOpen ? null : index)}
               >
-                <span className="learning-path__number">
-                  {String(index + 1).padStart(2, "0")}
+                <span className="learning-path__icon">
+                  <Icon />
                 </span>
                 <span className="learning-path__heading">
                   <strong>{path.title}</strong>

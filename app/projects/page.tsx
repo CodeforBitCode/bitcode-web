@@ -21,13 +21,9 @@ const projectVisualClasses = [
 export default function ProjectsPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Guided project lab"
-        title="From “I understand it” to “I built it.”"
-      >
-        These are honest sample project formats, not claims of completed student
-        work. Each one is chosen to strengthen a specific skill and produce
-        something the learner can test and explain.
+      <PageHero eyebrow="Guided project lab" title="What students can build.">
+        Explore sample projects, the skills each one teaches and the decisions a
+        student makes along the way.
       </PageHero>
       <section className="section projects-compact">
         <div className="container">
@@ -39,10 +35,10 @@ export default function ProjectsPage() {
                 </span>
                 <div>
                   <span>Build at the right level</span>
-                  <h2>Every project has a learning job.</h2>
+                  <h2>Start with one feature.</h2>
                   <p>
-                    The scope matches the learner’s current foundations, so each
-                    new feature teaches something useful.
+                    A first quiz might check one answer. The next version can
+                    keep score across several questions.
                   </p>
                 </div>
               </article>
@@ -50,11 +46,10 @@ export default function ProjectsPage() {
                 <span className="project-principles__icon">{"//"}</span>
                 <div>
                   <span>Finish with understanding</span>
-                  <h2>Build work that is explainable.</h2>
+                  <h2>Show how it works.</h2>
                   <p>
-                    Learners are guided to understand what the code is doing,
-                    test their decisions, and present the result without blind
-                    copying.
+                    Students test edge cases and explain why their code behaves
+                    the way it does.
                   </p>
                 </div>
               </article>
@@ -114,7 +109,7 @@ export default function ProjectsPage() {
       </section>
       <CTASection
         title="Have an idea worth building?"
-        text="Bring the rough concept, current code, or even the confusion. We’ll help turn it into a realistic build plan."
+        text="Share an idea or a work in progress. We’ll help you plan the first version."
       />
     </>
   );

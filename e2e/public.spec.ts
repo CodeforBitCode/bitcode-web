@@ -113,3 +113,18 @@ test("Arcade hints, three solutions and replay", async ({ page }) => {
   }
   await expect(game.getByRole("textbox")).toHaveValue("");
 });
+
+test("homepage demo and footer navigation", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "Try the demo" }).click();
+  await expect(page).toHaveURL(/#play$/);
+  await expect(page.getByRole("button", { name: /run code/i })).toBeInViewport();
+
+  const footer = page.getByRole("contentinfo");
+  await footer.scrollIntoViewIfNeeded();
+  const links = footer.getByRole("navigation").getByRole("link");
+  expect(await links.evaluateAll(items => items.map(a => a.getAttribute("href")))).toEqual(routes);
+  const back = footer.getByRole("link", { name: "Back to top" });
+  await back.click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+});

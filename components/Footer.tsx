@@ -1,36 +1,36 @@
 import Link from "next/link";
-import { Logo } from "./Logo";
 import { footerItems, siteConfig } from "@/data/site";
-import s from "./closing/closing.module.css";
+import { ArrowIcon, MailIcon, PhoneIcon } from "./Icons";
+import { Logo } from "./Logo";
+import s from "./Footer.module.css";
 
 export function Footer() {
   return (
-    <footer className={"site-footer " + s.footer}>
-      <div className="container">
-        <div className={s.links}>
-          <div>
-            <Logo />
-            <div>Understand. Practise. Build.</div>
-          </div>
-          <nav aria-label="Footer navigation">
-            {footerItems.map((item) => (
-              <Link key={item.href} href={item.href} prefetch={false}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+    <footer className={`site-footer ${s.footer}`}>
+      <div className={`container ${s.inner}`}>
+        <Logo className={s.brand} />
+        <nav aria-label="Footer navigation">
+          {footerItems.map(({ href, label }) => (
+            <Link key={href} href={href} prefetch={false}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <a className={s.top} href="#main-content">
+          Back to top <ArrowIcon />
+        </a>
+        <div className={s.base}>
+          <small>
+            © {new Date().getFullYear()} {siteConfig.businessName}
+          </small>
           <address>
-            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+            <a href={`mailto:${siteConfig.email}`}>
+              <MailIcon /> {siteConfig.email}
+            </a>
             <a href={`tel:+${siteConfig.phoneRaw}`}>
-              {siteConfig.phoneDisplay}
+              <PhoneIcon /> {siteConfig.phoneDisplay}
             </a>
           </address>
-        </div>
-        <div className={s.base}>
-          <span>
-            © {new Date().getFullYear()} {siteConfig.businessName}
-          </span>
-          <a href="#main-content">Back to top ↑</a>
         </div>
       </div>
     </footer>

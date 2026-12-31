@@ -1,6 +1,6 @@
 .play,
 .invite {
-  padding-block: clamp(56px, 7vw, 108px);
+  padding-block: clamp(40px, 5vw, 72px);
   background: white;
   color: #071935;
 }
@@ -29,7 +29,7 @@
 .play {
   background: #071935;
   color: white;
-  scroll-margin-top: 75px;
+  scroll-margin-top: 0;
 }
 .game {
   display: grid;
@@ -74,9 +74,7 @@
   color: #b4cce6;
 }
 .bar,
-.controls,
-.base,
-.links {
+.controls {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -214,7 +212,7 @@
 }
 .invite h2 {
   margin-top: 0;
-  font-size: clamp(44px, 6vw, 94px);
+  font-size: clamp(2.25rem, 4.3vw, 4.25rem);
 }
 .invite p {
   color: #173654;
@@ -228,7 +226,7 @@
   position: absolute;
   bottom: -1px;
   right: 0;
-  width: min(42%, 690px);
+  width: min(38%, 540px);
   color: #020b1e;
   line-height: 0;
 }
@@ -238,36 +236,6 @@
   left: 67%;
   bottom: 83%;
   color: #284caa;
-}
-.footer.footer {
-  padding: 60px 0 24px;
-  color: #b8cbe1;
-  background: #020b1e;
-  border: 0;
-}
-.links {
-  align-items: start;
-  gap: 32px;
-  padding-bottom: 42px;
-}
-.links nav,
-.links address {
-  display: grid;
-  gap: 10px 48px;
-  color: white;
-  font-style: normal;
-}
-.links nav {
-  grid-template-columns: repeat(2, auto);
-}
-.footer a:hover {
-  color: var(--cyan);
-}
-.base {
-  gap: 14px;
-  font-size: 14px;
-  border-top: 1px solid #2a3954;
-  padding-top: 22px;
 }
 @media (max-width: 840px) {
   .game {
@@ -284,14 +252,10 @@
     max-width: 42ch;
   }
   .invite {
-    padding-bottom: 120px;
+    padding-bottom: 78px;
   }
   .stairs {
-    width: 54%;
-    max-width: 320px;
-  }
-  .links {
-    flex-wrap: wrap;
+    width: min(42%, 200px);
   }
 }
 @media (max-width: 540px) {
@@ -324,16 +288,6 @@
   }
   .action {
     padding: 13px 16px;
-  }
-  .links {
-    display: grid;
-  }
-  .base {
-    font-size: 12px;
-    flex-wrap: wrap;
-  }
-  .links nav {
-    gap: 14px 46px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

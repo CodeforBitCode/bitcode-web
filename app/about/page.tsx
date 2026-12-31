@@ -21,13 +21,9 @@ const values = [
 export default function AboutPage() {
   return (
     <>
-      <PageHero
-        eyebrow="About BitCode"
-        title="Making coding less confusing—and more usable."
-      >
-        BitCode is a mentor-led learning space for beginners, school learners,
-        and college students who want to understand what they code and use it
-        with confidence.
+      <PageHero eyebrow="About BitCode" title="Coding students can explain.">
+        BitCode pairs beginners, school students and college students with
+        mentors to work through programming problems and build projects.
       </PageHero>
       <section className="section about-compact">
         <div className="container about-compact__grid">
@@ -68,7 +64,7 @@ export default function AboutPage() {
           </Reveal>
         </div>
       </section>
-      <CTASection title="Let’s find a starting point that makes sense." />
+      <CTASection title="Find a course for your goals." />
     </>
   );
 }
