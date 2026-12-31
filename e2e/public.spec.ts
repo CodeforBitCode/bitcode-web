@@ -14,6 +14,10 @@ for (const path of routes) {
     expect(response?.status()).toBe(200);
     await expect(page.locator("main h1")).toHaveCount(1);
     await expect(page.locator("main h1")).toBeVisible();
+    if (path === "/") {
+      await expect(page.locator("main")).not.toContainText(/Founder.s note|Before you\s*begin/i);
+      await expect(page.getByRole("link", { name: "Help me choose" })).toBeVisible();
+    }
     const canonical = new URL(path, siteUrl).href.replace(/\/$/, "");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", canonical);
