@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser";
 import { learningPathTitles, siteConfig } from "../data/site";
 
 // No real leads or sign-in attempts. Hold the response until pending state is verified.

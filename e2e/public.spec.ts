@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser";
 import { footerItems, learningPathTitles, siteConfig } from "../data/site";
 import { siteUrl } from "../data/site-url";
 
