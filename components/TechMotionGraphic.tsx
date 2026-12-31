@@ -1,4 +1,6 @@
-export function TechMotionGraphic({ className = "" }: { className?: string }) {
+import { memo } from "react";
+
+export const TechMotionGraphic = memo(function TechMotionGraphic({ className = "" }: { className?: string }) {
   return (
     <svg
       className={`tech-motion ${className}`}
@@ -74,4 +76,4 @@ export function TechMotionGraphic({ className = "" }: { className?: string }) {
       </g>
     </svg>
   );
-}
+});

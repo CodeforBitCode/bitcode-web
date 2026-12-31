@@ -1,22 +1,9 @@
-"use client";
-
-import { useEffect, useState } from "react";
-
 /* eslint-disable @next/next/no-img-element -- The loader reuses the same precompressed 5 KB CSS asset. */
 export function LogoLoader({ intro = false }: { intro?: boolean }) {
-  const [visible, setVisible] = useState(intro);
-
-  useEffect(() => {
-    if (!intro) return;
-    const timer = window.setTimeout(() => setVisible(false), 1750);
-    return () => window.clearTimeout(timer);
-  }, [intro]);
-
-  if (intro && !visible) return null;
-
   return (
     <div
       className={intro ? "logo-loader logo-loader--overlay" : "logo-loader"}
+      style={intro ? undefined : { minHeight: "100svh" }}
       role={intro ? undefined : "status"}
       aria-label={intro ? undefined : "Loading BitCode"}
       aria-hidden={intro || undefined}
