@@ -1,49 +1,37 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { MailIcon, MessageIcon } from "./Icons";
 import { footerItems, siteConfig } from "@/data/site";
+import s from "./closing/closing.module.css";
 
 export function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="container footer-grid">
-        <div className="footer-brand">
-          <Logo />
-          <p>
-            Mentor-led coding for learners who want to understand the logic,
-            practise actively, and build work they can explain.
-          </p>
-        </div>
-        <nav aria-label="Footer navigation">
-          <h2>Quick links</h2>
-          <div className="footer-links footer-links--quick">
+    <footer className={"site-footer " + s.footer}>
+      <div className="container">
+        <div className={s.links}>
+          <div>
+            <Logo />
+            <div>Understand. Practise. Build.</div>
+          </div>
+          <nav aria-label="Footer navigation">
             {footerItems.map((item) => (
               <Link key={item.href} href={item.href} prefetch={false}>
                 {item.label}
               </Link>
             ))}
-          </div>
-        </nav>
-        <div>
-          <h2>Reach BitCode</h2>
-          <div className="footer-links footer-contact">
-            <a href={`mailto:${siteConfig.email}`}>
-              <MailIcon /> {siteConfig.email}
-            </a>
+          </nav>
+          <address>
+            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
             <a href={`tel:+${siteConfig.phoneRaw}`}>
-              <MessageIcon /> {siteConfig.phoneDisplay}
+              {siteConfig.phoneDisplay}
             </a>
-          </div>
+          </address>
         </div>
-      </div>
-      <div className="container footer-bottom">
-        <span>
-          &copy; {new Date().getFullYear()} {siteConfig.businessName}.
-          Understand. Practise. Build.
-        </span>
-        <Link href="/contact" prefetch={false}>
-          Discuss a learning goal
-        </Link>
+        <div className={s.base}>
+          <span>
+            © {new Date().getFullYear()} {siteConfig.businessName}
+          </span>
+          <a href="#main-content">Back to top ↑</a>
+        </div>
       </div>
     </footer>
   );

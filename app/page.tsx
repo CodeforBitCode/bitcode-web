@@ -1,7 +1,7 @@
 import { pageMetadata } from "@/data/metadata";
 import Link from "next/link";
 import { Button } from "@/components/Button";
-import { CTASection } from "@/components/CTASection";
+import { Closing } from "@/components/closing/Closing";
 import { HeroCircuitBackdrop } from "@/components/HeroCircuitBackdrop";
 import {
   ArrowIcon,
@@ -312,31 +312,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section founder-section founder-section--signal">
-        <div className="container founder-note">
-          <div className="founder-note__visual" aria-hidden="true">
-            <div className="founder-note__mark">SS</div>
-            <span>{"{ clarity > complexity }"}</span>
-            <i />
-            <i />
-          </div>
-          <Reveal className="founder-copy">
-            <span className="eyebrow">From the founder</span>
-            <p>
-              BitCode was created around one clear standard: learners should
-              understand what they code, not memorise their way through it.
-            </p>
-            <blockquote>
-              &quot;Good coding starts when logic stops feeling scary.&quot;
-            </blockquote>
-            <span className="founder-byline">
-              <strong>Shubham Shah</strong> Founder, BitCode
-            </span>
-          </Reveal>
-        </div>
-      </section>
-
-      <CTASection />
+      <Closing />
     </>
   );
 }
