@@ -1,5 +1,5 @@
 const publicKeys = Object.keys(process.env).filter((key) => key.startsWith("NEXT_PUBLIC_"));
-if (publicKeys.some((key) => key !== "NEXT_PUBLIC_SITE_URL")) {
+if (publicKeys.some((key) => key !== "NEXT_PUBLIC_SITE_URL" && !/^NEXT_PUBLIC_VERCEL_(URL|ENV|TARGET_ENV|PROJECT_PRODUCTION_URL|BRANCH_URL|REGION|GIT_[A-Z_]+)$/.test(key))) {
   throw new Error("Unexpected public environment variable. Review before exposing it.");
 }
 const canonical = process.env.NEXT_PUBLIC_SITE_URL;
