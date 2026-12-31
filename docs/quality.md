@@ -13,7 +13,7 @@ npx playwright install --with-deps --only-shell chromium firefox webkit
 npm run test:e2e
 ```
 
-Playwright starts its own loopback server on 3419. The suite checks public routes at desktop and touch widths in three engines. Axe runs at both Chromium widths. Failed traces are available in test-results for local inspection with npx playwright show-trace. Only use synthetic data. Login failure, pending duplicate clicks, 429 and 503 use intercepted responses. The invalid payload check goes to the local server. Test actual rate limits with an isolated store and clock when implemented. Never load-test production.
+Playwright starts its own loopback server on 3419. The suite checks public routes at desktop and touch widths in three engines. Axe runs at both Chromium widths. Failed traces are available in test-results for local inspection with npx playwright show-trace. Only use synthetic data. Login failure, pending duplicate clicks, 429 and 503 use intercepted responses. The local server has no database, so the enquiry route must return 503 when its rate limit store is unavailable. Vitest runs the same route with a stubbed store to check origin rejection, invalid submissions and rate limiting before persistence. Never load-test production.
 
 Before merging, merge current origin/main into the feature branch, rerun checks and review CI. Check keyboard focus, zoom, reduced motion, screen reader announcements and any new dialogs or coding challenges manually. Use NEXT_PUBLIC_SITE_URL for a custom canonical origin. Confirm the Vercel production alias serves the merged title, sitemap, robots, course schema and contact links. Revert the squash commit through a PR if smoke checks regress.
 

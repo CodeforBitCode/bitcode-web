@@ -33,21 +33,26 @@ for (const status of [201, 429, 503]) {
     release();
     const result = form.getByRole("status");
     await expect(result).toContainText(status === 201 ? /has been saved/i : /could not save/i);
-    await expect(submit).toBeEnabled();
     expect(submissions).toEqual([expect.objectContaining({ learningPathInterest: learningPathTitles[0] })]);
     await expect(result.locator('a[href^="mailto:' + siteConfig.email + '"]')).toBeVisible();
     await expect(result.locator('a[href^="https://wa.me/' + siteConfig.phoneRaw + '"]')).toBeVisible();
+    if (status === 201) {
+      await expect(submit).toBeDisabled();
+      await phone.fill("+91 90000 00001");
+    }
+    await expect(submit).toBeEnabled();
   });
 }
 
-test("invalid local API requests are rejected before persistence", async ({ request, baseURL }) => {
-  const denied = await request.post("/api/enquiries", { data: {} });
-  expect(denied.status()).toBe(403);
+test("enquiries fail safely when the rate limit store is offline", async ({ request, baseURL }) => {
+  // The Playwright server runs with DATABASE_URL empty.
   const response = await request.post("/api/enquiries", {
     headers: { Origin: baseURL! }, data: {},
   });
-  expect(response.status()).toBe(422);
-  expect((await response.json()).success).toBe(false);
+  expect(response.status()).toBe(503);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  expect(response.headers()["retry-after"]).toBe("30");
+  expect(await response.json()).toEqual({ success: false, code: "SERVICE_UNAVAILABLE" });
 });
 
 test("staff routes require a session and rejected login is announced", async ({ page, request }) => {
