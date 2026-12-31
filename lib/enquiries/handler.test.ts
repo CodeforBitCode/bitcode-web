@@ -16,7 +16,7 @@ const validSubmission = {
 function jsonRequest(body: unknown, contentType = "application/json") {
   return new Request("http://localhost/api/enquiries", {
     method: "POST",
-    headers: { "Content-Type": contentType },
+    headers: { Origin: "http://localhost", "Content-Type": contentType },
     body: JSON.stringify(body),
   });
 }

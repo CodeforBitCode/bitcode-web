@@ -1,6 +1,7 @@
 import {
   consumePasswordVerificationTime,
   verifyPassword,
+  hashPassword,
 } from "./password";
 import { createSessionToken, hashSessionToken } from "./tokens";
 
@@ -24,6 +25,7 @@ export type AuthenticationRepository = {
     lockExpiresAt: Date,
     now: Date,
   ): Promise<void>;
+  upgradePassword(userId: string, previous: string, replacement: string): Promise<boolean>;
   createSession(
     userId: string,
     tokenHash: string,
@@ -73,6 +75,15 @@ export async function authenticateCredentials(
       now,
     );
     return { ok: false as const };
+  }
+
+  if (account.passwordHash.startsWith("scrypt$")) {
+    const upgraded = await repository.upgradePassword(
+      account.userId,
+      account.passwordHash,
+      await hashPassword(credentials.password),
+    );
+    if (!upgraded) return { ok: false as const };
   }
 
   await repository.resetLoginFailures(account.userId, now);

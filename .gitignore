@@ -38,3 +38,12 @@ Thumbs.db
 
 test-results/
 playwright-report/
+# Local credential files and database exports
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.sql.gz
+.envrc
+secrets/

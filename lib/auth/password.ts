@@ -1,3 +1,4 @@
+import { hash, verify } from "@node-rs/argon2";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 
 const algorithm = "scrypt";
@@ -7,8 +8,6 @@ const cost = 16_384;
 const blockSize = 8;
 const parallelization = 5;
 const maxMemory = 64 * 1024 * 1024;
-const dummySalt = Buffer.from("BitCodeAuthDummy", "utf8");
-const dummyKey = Buffer.alloc(keyLength);
 
 function deriveKey(password: string, salt: Buffer) {
   return new Promise<Buffer>((resolve, reject) => {
@@ -26,19 +25,22 @@ function deriveKey(password: string, salt: Buffer) {
 }
 
 export async function hashPassword(password: string) {
-  const salt = randomBytes(saltLength);
-  const derivedKey = await deriveKey(password, salt);
-  return [
-    algorithm,
-    cost,
-    blockSize,
-    parallelization,
-    salt.toString("base64url"),
-    derivedKey.toString("base64url"),
-  ].join("$");
+  return hash(password, {
+    algorithm: 2, // Argon2id (native binding uses an ambient const enum)
+    memoryCost: 65536,
+    timeCost: 3,
+    parallelism: 1,
+    salt: randomBytes(saltLength),
+  });
 }
 
 export async function verifyPassword(password: string, encodedHash: string) {
+  if (encodedHash.startsWith("$argon2id$v=19$m=65536,t=3,p=1$")) {
+    return verify(encodedHash, password).catch(() => false);
+  }
+
+  // Only accept the exact legacy BitCode scrypt format.
+  if (encodedHash.split("$").length !== 6) return false;
   const [name, encodedCost, encodedBlockSize, encodedParallelization, salt, key] =
     encodedHash.split("$");
 
@@ -64,6 +66,5 @@ export async function verifyPassword(password: string, encodedHash: string) {
 }
 
 export async function consumePasswordVerificationTime(password: string) {
-  const derivedKey = await deriveKey(password, dummySalt);
-  timingSafeEqual(derivedKey, dummyKey);
+  await hashPassword(password);
 }

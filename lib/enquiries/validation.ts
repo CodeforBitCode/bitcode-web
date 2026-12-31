@@ -5,6 +5,7 @@ const normalizedText = (minimum: number, maximum: number) =>
   z
     .string()
     .trim()
+    .refine((text) => !text.includes("\0"))
     .min(minimum)
     .max(maximum)
     .transform((value) => value.replace(/\s+/g, " "));
@@ -17,6 +18,7 @@ export const enquirySubmissionSchema = z
       .string()
       .trim()
       .regex(/^[+0-9 ()-]{8,18}$/)
+      .refine((value) => /^[0-9]{7,15}$/.test(value.replace(/\D/g, "")))
       .transform((value) => value.replace(/\s+/g, " ")),
     studentAgeOrClass: normalizedText(1, 80),
     learningPathInterest: z.enum(learningPathTitles),
