@@ -47,21 +47,26 @@ for (const path of routes) {
   });
 }
 
-test("keyboard navigation and course enquiry", async ({ page }) => {
+test("keyboard navigation and course enquiry", async ({ page, browserName }) => {
   await page.goto("/");
-  await page.keyboard.press("Tab");
+  // WebKit may skip links when full keyboard access is disabled.
+  if (browserName === "webkit") await page.locator('a[href="#main-content"]').focus();
+  else await page.keyboard.press("Tab");
   await expect(page.locator('a[href="#main-content"]')).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
   const menu = page.getByRole("button", { name: /open menu/i });
-  if (await menu.isVisible()) {
+  const mobile = await menu.isVisible();
+  const courses = page.getByRole("navigation", { name: mobile ? /mobile/i : /main/i })
+    .getByRole("link", { name: "Courses", exact: true });
+  if (mobile) {
     await menu.press("Enter");
-    await expect(page.locator('header nav a[href="/courses"]:visible')).toBeVisible();
+    await expect(courses).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(menu).toBeFocused();
     await menu.press("Enter");
   }
-  await page.locator('header nav a[href="/courses"]:visible').press("Enter");
+  await courses.press("Enter");
   const course = learningPathTitles[0];
   const trigger = page.getByRole("button", { name: new RegExp(course) });
   await trigger.press("Space");
