@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/data/metadata";
 import { CTASection } from "@/components/CTASection";
 import { CheckIcon, CodeIcon, SparkIcon } from "@/components/Icons";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 
-export const metadata: Metadata = {
-  title: "What Coding Progress Looks Like at BitCode",
-  description:
-    "See the practical signs of coding progress BitCode works toward: clear explanation, problem breakdown, reasoned debugging, and presentable projects.",
-  alternates: { canonical: "/testimonials" },
-};
+export const metadata = pageMetadata(
+  "/testimonials",
+  "How to Recognise Coding Progress",
+  "See the practical signs of coding progress BitCode works toward: clear explanation, problem breakdown, reasoned debugging, and presentable projects.",
+);
 
 const progressSignals = [
   {

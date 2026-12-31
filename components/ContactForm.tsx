@@ -87,7 +87,7 @@ export function ContactForm() {
     >
       <div className="form-heading">
         <span>Tell us a little about the learner</span>
-        <p>We will use these details to understand the right starting point.</p>
+        <p>All fields are required. We will use these details to understand the right starting point.</p>
       </div>
       <div className="form-grid">
         <label>
@@ -120,7 +120,8 @@ export function ContactForm() {
             type="tel"
             autoComplete="tel"
             inputMode="tel"
-            pattern="[+0-9 ()-]{8,18}"
+            pattern="[+0-9 \(\)\-]{8,18}"
+            title="Use 8 to 18 characters including digits, spaces, +, parentheses or hyphens."
             maxLength={18}
             required
             placeholder="+91 98765 43210"
@@ -169,32 +170,30 @@ export function ContactForm() {
         {status.type === "saving" ? "Saving enquiry…" : "Continue enquiry"}{" "}
         <ArrowIcon />
       </button>
-      {status.type === "ready" && (
-        <div
-          className="form-status form-status--ready"
-          role="status"
-          aria-live="polite"
-        >
-          <p>
-            {status.persisted
-              ? "Your enquiry has been saved. You can also contact BitCode directly below."
-              : "We could not save the enquiry right now. Please use email or WhatsApp below."}
-          </p>
-          <div>
-            <a className="button button--primary" href={status.mailto}>
-              <MailIcon /> Send by email
-            </a>
-            <a
-              className="button button--secondary"
-              href={status.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MessageIcon /> Message BitCode
-            </a>
+      <div role="status" aria-atomic="true">
+        {status.type === "ready" && (
+          <div className="form-status form-status--ready">
+            <p>
+              {status.persisted
+                ? "Your enquiry has been saved. You can also contact BitCode directly below."
+                : "We could not save the enquiry right now. Please use email or WhatsApp below."}
+            </p>
+            <div>
+              <a className="button button--primary" href={status.mailto}>
+                <MailIcon /> Send by email
+              </a>
+              <a
+                className="button button--secondary"
+                href={status.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageIcon /> Message BitCode
+              </a>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
       <p className="form-privacy">
         When you continue, BitCode records these details so the team can
         respond. Email and WhatsApp remain available as direct alternatives.

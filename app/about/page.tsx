@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/data/metadata";
 import { CTASection } from "@/components/CTASection";
 import { CheckIcon } from "@/components/Icons";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 
-export const metadata: Metadata = {
-  title: "About BitCode Technologies",
-  description:
-    "Learn why BitCode makes coding less confusing through clear explanations, active practice, patient feedback, and independent thinking.",
-  alternates: { canonical: "/about" },
-};
+export const metadata = pageMetadata(
+  "/about",
+  "About BitCode Technologies",
+  "Learn why BitCode makes coding less confusing through clear explanations, active practice, patient feedback, and independent thinking.",
+);
 
 const values = [
   "Clear explanations",

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/data/metadata";
 import Link from "next/link";
 import { Button } from "@/components/Button";
 import { CTASection } from "@/components/CTASection";
@@ -20,12 +20,11 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { bitcodeLearningPaths, sampleGuidedProjects } from "@/data/bitcode";
 import { teachingSteps } from "@/data/site";
 
-export const metadata: Metadata = {
-  title: { absolute: "BitCode" },
-  description:
-    "Mentor-led coding for beginners, school learners, and college learners—built around clear logic, active practice, and projects students can explain.",
-  alternates: { canonical: "/" },
-};
+export const metadata = pageMetadata(
+  "/",
+  "Coding Classes for Beginners and Students",
+  "Learn coding with a mentor at BitCode Technologies. Explore beginner lessons, logic exercises, web development and guided projects for school and college students.",
+);
 
 const audiences = [
   {
