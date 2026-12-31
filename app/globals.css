@@ -161,6 +161,8 @@
   opacity: 0.65;
 }
 .admin-page-heading {
+  flex-wrap: wrap;
+  gap: 16px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
