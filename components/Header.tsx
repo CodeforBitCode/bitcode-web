@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { navItems } from "@/data/site";
 import { Logo } from "./Logo";
 import { ArrowIcon, CloseIcon, MenuIcon } from "./Icons";
@@ -12,6 +12,30 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 1051px)");
+    const close = () => setOpen(false);
+    const closeOutside = (event: Event) => {
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
+        close();
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    desktop.addEventListener("change", close);
+    window.addEventListener("popstate", close);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+      desktop.removeEventListener("change", close);
+      window.removeEventListener("popstate", close);
+    };
+  }, [open]);
+
   return (
     <header
       className="site-header"
@@ -20,8 +44,9 @@ export function Header() {
         setOpen(false);
         menuButtonRef.current?.focus();
       }}
-      onBlur={(event) => {
-        if (open && !event.currentTarget.contains(event.relatedTarget)) {
+      ref={headerRef}
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest("a")) {
           setOpen(false);
         }
       }}
@@ -61,7 +86,6 @@ export function Header() {
         aria-label="Mobile navigation"
         aria-hidden={!open}
         inert={!open}
-        onClick={() => setOpen(false)}
       >
         <div className="container">
           {navItems.map((item) => (

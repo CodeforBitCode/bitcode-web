@@ -2585,11 +2585,6 @@ p {
     padding: 13px 14px;
   }
 
-  .learning-paths--grid .learning-path h3 button {
-    min-height: 132px;
-    grid-template-columns: minmax(0, 1fr) 34px;
-    padding: 18px;
-  }
   .learning-path__heading strong {
     font-size: 0.96rem;
   }
@@ -2637,9 +2632,7 @@ p {
   .contact-hero-card {
     padding: 17px;
   }
-  .contact-hero-card ul {
-    grid-template-columns: 1fr;
-  }
+
   .founder-note {
     min-height: 0;
     padding: 27px 22px;
@@ -5515,28 +5508,8 @@ p {
     font-size: clamp(1.05rem, 3vw, 1.35rem);
   }
 
-  .signal-audience {
-    grid-auto-columns: min(76vw, 310px);
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    justify-content: start;
-    gap: 13px;
-    overflow-x: auto;
-    padding: 4px max(1px, calc((100% - min(76vw, 310px)) / 2)) 17px;
-    scroll-padding-inline: calc((100% - min(76vw, 310px)) / 2);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  .signal-audience::-webkit-scrollbar {
-    display: none;
-  }
   .signal-audience__card {
-    scroll-snap-align: center;
     text-align: left;
-  }
-  .signal-audience__arrow {
-    display: none;
   }
 
   .hero-circuit__window {
@@ -5572,13 +5545,6 @@ p {
   }
   .signal-content > .signal-content__subtitle {
     margin-bottom: 23px;
-  }
-  .signal-audience {
-    grid-auto-columns: min(84vw, 300px);
-    padding-inline: max(1px, calc((100% - min(84vw, 300px)) / 2));
-  }
-  .signal-audience__card {
-    min-height: 148px;
   }
   .outcome-card-grid {
     grid-template-columns: 1fr;
@@ -5801,10 +5767,6 @@ html {
     max-width: 100%;
   }
 
-  .signal-audience__card {
-    min-height: 150px;
-  }
-
   .runtime-layout {
     gap: 36px;
   }
@@ -5837,13 +5799,12 @@ html {
   }
 
   .section {
-    padding: 52px 0;
+    padding: 36px 0;
   }
 
   .signal-hero__layout {
     width: min(calc(100% - 28px), 1160px);
-    padding-top: 42px;
-    padding-bottom: 50px;
+    padding-block: 24px 32px;
   }
 
   .signal-content h1 {
@@ -5855,14 +5816,16 @@ html {
   }
 
   .signal-audience__card {
-    grid-template-columns: 56px 1px minmax(0, 1fr);
-    gap: 12px;
-    padding: 16px 13px;
+    min-height: 70px;
+    grid-template-columns: 38px 1px minmax(0, 1fr);
+    gap: 11px;
+    padding: 12px 32px 12px 12px;
+    border-radius: 15px;
   }
 
   .signal-audience__icon svg {
-    width: 42px;
-    height: 42px;
+    width: 32px;
+    height: 32px;
   }
 
   .runtime-layout .learning-showcase {
@@ -5901,12 +5864,6 @@ html {
     grid-column: span 1;
   }
 
-  .learning-paths--grid .learning-path h3 button {
-    min-height: 132px;
-    grid-template-columns: minmax(0, 1fr) 34px;
-    padding: 18px;
-  }
-
   .learning-path__heading small {
     white-space: normal;
   }
@@ -5937,14 +5894,6 @@ html {
 
   .path-help .button {
     width: 100%;
-  }
-
-  .contact-aside {
-    order: 1;
-  }
-
-  .contact-form {
-    order: 2;
   }
 
   .form-grid {
@@ -5984,5 +5933,259 @@ html {
     min-height: 44px;
     display: flex;
     align-items: center;
+  }
+}
+
+/* Match the compact header breakpoint, including landscape tablets. */
+@media (max-width: 1050px) {
+  .site-header {
+    min-height: 0;
+  }
+
+  .mobile-nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mobile-nav > div {
+    max-height: calc(100vh - 74px);
+    max-height: calc(100dvh - 74px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mobile-nav a {
+    padding-inline: 12px;
+  }
+
+  .mobile-nav a:last-child {
+    color: var(--cyan);
+  }
+
+  .signal-brand__mark,
+  .signal-audience__card::before,
+  .hero-circuit *,
+  .tech-motion * {
+    animation: none;
+  }
+
+  .hero-circuit__window {
+    opacity: 0.16;
+  }
+
+  .contact-hero-card__code {
+    background: #06142d;
+  }
+
+  .contact-hero-card > span {
+    color: var(--cyan);
+  }
+
+  .signal-audience__card {
+    backdrop-filter: none;
+  }
+
+  .signal-audience__card:hover {
+    transform: none;
+  }
+
+  .signal-audience__arrow {
+    display: none;
+  }
+
+  .learning-showcase__toolbar button,
+  .learning-path__email,
+  .button {
+    min-height: 44px;
+  }
+
+  .page-hero {
+    padding-block: clamp(32px, 6vw, 60px);
+  }
+
+  .page-hero__grid {
+    gap: 24px;
+  }
+
+  .page-hero h1 {
+    font-size: clamp(1.95rem, 8.6vw, 2.9rem);
+    line-height: 1.08;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .learning-path {
+    scroll-margin-block-start: 0;
+  }
+
+  .contact-grid {
+    gap: 28px;
+  }
+
+  .contact-form,
+  .form-grid label {
+    min-width: 0;
+  }
+
+  .form-grid :is(input, select, textarea) {
+    min-height: 48px;
+    font-size: 1rem;
+    scroll-margin-block: 16px;
+  }
+}
+
+@media (min-width: 621px) and (max-width: 1050px) {
+  .signal-hero,
+  .signal-hero__layout {
+    min-height: auto;
+  }
+
+  .signal-hero__layout {
+    padding-block: 44px;
+    gap: 28px;
+  }
+
+  .signal-brand__mark {
+    width: clamp(140px, 20vw, 200px);
+  }
+
+  .signal-brand > strong {
+    margin-top: 16px;
+    font-size: 2rem;
+  }
+
+  .signal-content {
+    padding-top: 0;
+  }
+
+  .signal-content h1 {
+    font-size: clamp(2rem, 5.8vw, 3.2rem);
+    white-space: normal;
+    width: auto;
+    text-wrap: balance;
+  }
+
+  .signal-audience {
+    gap: 12px;
+  }
+
+  .signal-audience__card {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    align-content: start;
+    text-align: center;
+    gap: 12px;
+    padding: 18px 12px;
+  }
+
+  .signal-audience__card > i {
+    display: none;
+  }
+
+  .signal-audience__icon svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .page-hero__grid:has(.page-hero__aside) {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+  }
+}
+
+@media (max-width: 620px) {
+  .signal-hero__layout {
+    gap: 20px;
+  }
+
+  .signal-brand__mark {
+    width: clamp(80px, 24vw, 116px);
+  }
+
+  .signal-brand > strong {
+    margin-top: 12px;
+    font-size: 1.55rem;
+  }
+
+  .signal-content h1 {
+    margin-bottom: 12px;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .signal-audience {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .signal-audience__card > i {
+    height: 44px;
+  }
+
+  .signal-audience__copy {
+    gap: 4px;
+  }
+
+  .signal-audience__card::after {
+    content: "";
+    position: absolute;
+    right: 16px;
+    width: 7px;
+    height: 7px;
+    border: solid var(--cyan);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+  }
+
+  .course-choice,
+  .form-grid {
+    gap: 16px;
+  }
+
+  .course-choice {
+    margin-bottom: 18px;
+  }
+
+  .learning-paths--grid {
+    gap: 12px;
+  }
+
+  .learning-paths--grid .learning-path h3 button {
+    min-height: 0;
+    grid-template-columns: auto minmax(0, 1fr) 32px;
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 12px;
+  }
+
+  .learning-paths--grid .learning-path__number {
+    padding: 0;
+  }
+
+  .learning-paths--grid .learning-path__heading {
+    grid-area: 1 / 2;
+    padding: 0;
+    gap: 5px;
+  }
+
+  .learning-paths--grid .learning-path__heading strong {
+    font-size: clamp(1rem, 4.4vw, 1.15rem);
+  }
+
+  .learning-paths--grid .learning-path__indicator {
+    grid-column: 3;
+  }
+
+  .contact-hero-card li {
+    padding-inline: 5px;
+    gap: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-form,
+  .contact-hero-card {
+    padding: 20px 16px;
   }
 }
