@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/security/http";
 import { DatabaseConfigurationError } from "@/lib/db";
 import { authenticateCredentials } from "./authentication";
 import { createSessionCookie } from "./cookies";
@@ -21,36 +22,10 @@ export async function handleLoginPost(
   if (!isSameOriginRequest(request)) {
     return errorResponse(403, "INVALID_ORIGIN", "The request was rejected.");
   }
-  if (
-    !request.headers
-      .get("content-type")
-      ?.toLowerCase()
-      .startsWith("application/json")
-  ) {
-    return errorResponse(415, "UNSUPPORTED_MEDIA_TYPE", "JSON is required.");
-  }
+  const body = await readJson(request, maxLoginRequestBytes);
+  if (!body.ok) return body.response;
 
-  const declaredLength = Number(request.headers.get("content-length") ?? 0);
-  if (declaredLength > maxLoginRequestBytes) {
-    return errorResponse(413, "REQUEST_TOO_LARGE", "The request is too large.");
-  }
-
-  let rawCredentials: unknown;
-  try {
-    const body = await request.arrayBuffer();
-    if (body.byteLength > maxLoginRequestBytes) {
-      return errorResponse(
-        413,
-        "REQUEST_TOO_LARGE",
-        "The request is too large.",
-      );
-    }
-    rawCredentials = JSON.parse(new TextDecoder().decode(body));
-  } catch {
-    return errorResponse(400, "INVALID_JSON", "The request is invalid.");
-  }
-
-  const parsed = loginSchema.safeParse(rawCredentials);
+  const parsed = loginSchema.safeParse(body.data);
   if (!parsed.success) {
     return errorResponse(
       401,
@@ -86,7 +61,6 @@ export async function handleLoginPost(
           level: "error",
           service: "bitcode-auth",
           event: "login_failed",
-          errorName: error instanceof Error ? error.name : "UnknownError",
         }),
       );
     }

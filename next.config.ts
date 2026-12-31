@@ -1,3 +1,12 @@
+const publicKeys = Object.keys(process.env).filter((key) => key.startsWith("NEXT_PUBLIC_"));
+if (publicKeys.some((key) => key !== "NEXT_PUBLIC_SITE_URL")) {
+  throw new Error("Unexpected public environment variable. Review before exposing it.");
+}
+const canonical = process.env.NEXT_PUBLIC_SITE_URL;
+if (canonical && !/^https?:\/\/[a-z0-9.-]+(:[0-9]+)?\/?$/i.test(canonical)) {
+  throw new Error("Expected a public site origin without credentials, path or query.");
+}
+
 import type { NextConfig } from "next";
 
 const scriptSource =
@@ -16,6 +25,7 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob:",
   "object-src 'none'",
   scriptSource,
+  "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   "upgrade-insecure-requests",
 ].join("; ");
@@ -40,6 +50,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["@node-rs/argon2"],
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {

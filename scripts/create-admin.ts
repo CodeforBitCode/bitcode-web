@@ -101,8 +101,7 @@ async function main() {
   stdout.write("Staff account created successfully.\n");
 }
 
-main().catch((error) => {
-  const message = error instanceof Error ? error.message : "Admin creation failed.";
-  stdout.write(`${message}\n`);
+main().catch(() => {
+  stdout.write("Staff creation failed. Check input, account and database settings.\n");
   process.exitCode = 1;
 });

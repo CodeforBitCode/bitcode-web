@@ -1,4 +1,4 @@
-import { eq, lt, sql } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   authSessions,
@@ -45,6 +45,18 @@ export const authenticationRepository: AuthenticationRepository = {
         updatedAt: now,
       })
       .where(eq(userCredentials.userId, userId));
+  },
+
+  async upgradePassword(userId, previous, replacement) {
+    const rows = await getDb()
+      .update(userCredentials)
+      .set({ passwordHash: replacement, updatedAt: new Date() })
+      .where(and(
+        eq(userCredentials.userId, userId),
+        eq(userCredentials.passwordHash, previous),
+      ))
+      .returning({ userId: userCredentials.userId });
+    return rows.length === 1;
   },
 
   async createSession(userId, tokenHash, expiresAt, now) {

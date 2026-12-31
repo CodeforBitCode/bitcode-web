@@ -1,3 +1,4 @@
+import { isJson, limitRequestBody } from "@/lib/security/http";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import * as z from "zod/v4";
@@ -328,22 +329,6 @@ function createBitCodeMcpServer() {
   return server;
 }
 
-function logMcpFailure(error: unknown) {
-  const details =
-    error instanceof Error
-      ? { errorName: error.name, errorMessage: error.message }
-      : { errorName: "UnknownError", errorMessage: "Non-error value thrown" };
-
-  console.error(
-    JSON.stringify({
-      level: "error",
-      service: "bitcode-mcp",
-      event: "request_failed",
-      ...details,
-    }),
-  );
-}
-
 async function handleMcpRequest(request: Request) {
   const transport = new WebStandardStreamableHTTPServerTransport({
     enableJsonResponse: true,
@@ -362,8 +347,8 @@ async function handleMcpRequest(request: Request) {
       statusText: response.statusText,
       headers,
     });
-  } catch (error) {
-    logMcpFailure(error);
+  } catch {
+    console.error("BitCode MCP request failed");
     return Response.json(
       { error: "The BitCode MCP request could not be completed." },
       { status: 500, headers: corsHeaders },
@@ -372,42 +357,6 @@ async function handleMcpRequest(request: Request) {
     await server.close();
     await transport.close();
   }
-}
-
-async function limitRequestBody(request: Request) {
-  const declaredLength = Number(request.headers.get("content-length") ?? 0);
-  if (Number.isFinite(declaredLength) && declaredLength > maxRequestBytes)
-    return null;
-  if (!request.body) return request;
-
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let totalBytes = 0;
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    totalBytes += value.byteLength;
-    if (totalBytes > maxRequestBytes) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-
-  const body = new Uint8Array(totalBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    body.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-
-  return new Request(request.url, {
-    method: request.method,
-    headers: request.headers,
-    body,
-    signal: request.signal,
-  });
 }
 
 export async function OPTIONS() {
@@ -445,18 +394,13 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (
-    !request.headers
-      .get("content-type")
-      ?.toLowerCase()
-      .startsWith("application/json")
-  ) {
+  if (!isJson(request)) {
     return Response.json(
       { error: "Content-Type must be application/json." },
       { status: 415, headers: corsHeaders },
     );
   }
-  const limitedRequest = await limitRequestBody(request);
+  const limitedRequest = await limitRequestBody(request, maxRequestBytes).catch(() => null);
   if (!limitedRequest) {
     return Response.json(
       { error: "Request body is too large." },
@@ -467,7 +411,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const limitedRequest = await limitRequestBody(request);
+  const limitedRequest = await limitRequestBody(request, maxRequestBytes).catch(() => null);
   if (!limitedRequest) {
     return Response.json(
       { error: "Request body is too large." },

@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/security/http";
 import { authorizeApiRequest, type ApiAuthorization } from "@/lib/auth/api-authorization";
 import { isSameOriginRequest } from "@/lib/auth/http";
 import type { Permission } from "@/lib/auth/roles";
@@ -83,30 +84,10 @@ export async function handleAdminEnquiryStatusUpdate(
     );
   }
 
-  let rawBody: unknown;
-  try {
-    if (!request.headers.get("content-type")?.startsWith("application/json")) {
-      return Response.json(
-        { success: false, code: "UNSUPPORTED_MEDIA_TYPE" },
-        { status: 415 },
-      );
-    }
-    const body = await request.arrayBuffer();
-    if (body.byteLength > 1024) {
-      return Response.json(
-        { success: false, code: "REQUEST_TOO_LARGE" },
-        { status: 413 },
-      );
-    }
-    rawBody = JSON.parse(new TextDecoder().decode(body));
-  } catch {
-    return Response.json(
-      { success: false, code: "INVALID_JSON" },
-      { status: 400 },
-    );
-  }
+  const body = await readJson(request, 1024);
+  if (!body.ok) return body.response;
 
-  const parsedBody = enquiryStatusUpdateSchema.safeParse(rawBody);
+  const parsedBody = enquiryStatusUpdateSchema.safeParse(body.data);
   if (!parsedBody.success) {
     return Response.json(
       { success: false, code: "INVALID_STATUS" },
