@@ -1,6 +1,6 @@
 import { pageMetadata } from "@/data/metadata";
 import { ContactForm } from "@/components/ContactForm";
-import { CheckIcon, MailIcon, MessageIcon } from "@/components/Icons";
+import { MailIcon, MessageIcon } from "@/components/Icons";
 import { PageHero } from "@/components/PageHero";
 import { siteConfig, whatsappUrl } from "@/data/site";
 
@@ -11,57 +11,18 @@ export const metadata = pageMetadata(
 );
 
 export default function ContactPage() {
-  const shareItems = [
-    "Current class or age",
-    "Coding experience",
-    "Learning goal",
-    "Preferred path, if known",
-  ];
-
   return (
     <>
-      <PageHero
-        eyebrow="Course guidance"
-        title="Tell us the starting point. We’ll help shape the next step."
-        aside={
-          <div className="contact-hero-card">
-            <div className="contact-hero-card__code">
-              <i />
-              <i />
-              <i />
-              <code>goal -&gt; clear path</code>
-            </div>
-            <span>What helps us guide you</span>
-            <h2>A little context goes a long way.</h2>
-            <p>
-              Share what the learner knows today and what they want to do next.
-            </p>
-            <ul>
-              {shareItems.map((item) => (
-                <li key={item}>
-                  <span>
-                    <CheckIcon />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        }
-      >
-        You do not need to know the right course before reaching out. A short
-        question or a detailed form both work.
+      <PageHero eyebrow="Course guidance" title="Talk to a mentor.">
+        Share your experience, current class or year, and what you’d like to
+        build. We’ll help you choose a course.
       </PageHero>
       <section className="section contact-section">
         <div className="container contact-grid">
           <aside className="contact-aside">
             <div>
-              <span className="eyebrow">Simple and direct</span>
-              <h2>Start with the learner’s goal.</h2>
-              <p>
-                We will understand the context, suggest a sensible path, and
-                keep the next step clear.
-              </p>
+              <h2>Have a quick question?</h2>
+              <p>Reach the team directly by email or WhatsApp.</p>
             </div>
             <a
               className="contact-option contact-option--primary"
@@ -94,8 +55,8 @@ export default function ContactPage() {
             <div className="response-note">
               <strong>What happens next?</strong>
               <p>
-                We review the learner’s needs and suggest a practical place to
-                begin—without pressure or a complicated admission process.
+                We review your enquiry and suggest a course and a first project
+                that fit your goals.
               </p>
             </div>
           </aside>

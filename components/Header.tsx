@@ -67,7 +67,7 @@ export function Header() {
           ))}
         </nav>
         <Link className="header-contact" href="/contact" prefetch={false}>
-          Find your starting path <ArrowIcon />
+          Get course guidance <ArrowIcon />
         </Link>
         <button
           ref={menuButtonRef}
@@ -101,7 +101,7 @@ export function Header() {
             </Link>
           ))}
           <Link href="/contact" prefetch={false} tabIndex={open ? 0 : -1}>
-            Find your starting path <ArrowIcon />
+            Get course guidance <ArrowIcon />
           </Link>
         </div>
       </nav>

@@ -4,30 +4,39 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CheckIcon, CodeIcon, SparkIcon } from "./Icons";
 
 const MotionGraphic = lazy(() =>
-  import("./TechMotionGraphic").then(({ TechMotionGraphic }) => ({ default: TechMotionGraphic })),
+  import("./TechMotionGraphic").then(({ TechMotionGraphic }) => ({
+    default: TechMotionGraphic,
+  })),
 );
 
 const slides = [
   {
     step: "01",
     label: "Understand",
-    title: "See how the logic works",
-    text: "Simple explanations turn unfamiliar syntax into ideas learners can reason about.",
-    code: ["const goal = “build”;", "learn(basics);", "practice(logic);"],
+    title: "How does a quiz keep score?",
+    text: "Start with one question. If the answer is correct, add one point. Otherwise, keep the score as it is.",
+    code: ["let score = 0;", "const answer = 4;", "if (answer === 4) score++;"],
+    outcome: "One correct answer adds one point",
   },
   {
     step: "02",
     label: "Practise",
-    title: "Try it while it is fresh",
-    text: "Focused tasks reveal what is clear, what needs another example, and what to try next.",
-    code: ["if (stuck) {", "  debugTogether();", "}"],
+    title: "What if the answer is wrong?",
+    text: "Change the answer and predict the result before running the code. Trace the condition with your mentor.",
+    code: ["let score = 0;", "const answer = 3;", "if (answer === 4) score++;"],
+    outcome: "The score stays at zero",
   },
   {
     step: "03",
     label: "Build",
-    title: "Turn learning into output",
-    text: "Web pages, mini tools, and guided projects make progress visible and explainable.",
-    code: ["idea", "  → plan", "  → working project"],
+    title: "Show the player their score.",
+    text: "Connect the scoring rule to your quiz page. Now the player can see the result after each answer.",
+    code: [
+      "const label = document",
+      '  .querySelector("#score");',
+      "label.textContent = score;",
+    ],
+    outcome: "The page displays the current score",
   },
 ] as const;
 
@@ -35,6 +44,7 @@ export function LearningShowcase() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [reading, setReading] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [loadGraphic, setLoadGraphic] = useState(false);
   const [inView, setInView] = useState(false);
@@ -66,28 +76,19 @@ export function LearningShowcase() {
   }, []);
 
   useEffect(() => {
-    if (paused || reducedMotion || !inView || !documentVisible) return;
+    if (paused || reading || reducedMotion || !inView || !documentVisible)
+      return;
     const interval = window.setInterval(
       () => setActive((value) => (value + 1) % slides.length),
-      4300,
+      7500,
     );
     return () => window.clearInterval(interval);
-  }, [paused, reducedMotion, inView, documentVisible]);
+  }, [paused, reading, reducedMotion, inView, documentVisible]);
 
   const slide = slides[active];
 
   return (
-    <div
-      ref={rootRef}
-      className="learning-showcase"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget))
-          setPaused(false);
-      }}
-    >
+    <div ref={rootRef} className="learning-showcase">
       {loadGraphic && (
         <Suspense fallback={null}>
           <MotionGraphic className="learning-showcase__motion" />
@@ -99,7 +100,7 @@ export function LearningShowcase() {
           <i />
           <i />
         </span>
-        <code>bitcode / learning-flow</code>
+        <code>bitcode / quiz</code>
         <button
           type="button"
           className="learning-showcase__pause"
@@ -115,7 +116,11 @@ export function LearningShowcase() {
           {reducedMotion ? "Motion off" : paused ? "Play" : "Pause"}
         </button>
       </div>
-      <div className="learning-showcase__stage">
+      <div
+        className="learning-showcase__stage"
+        onMouseEnter={() => setReading(true)}
+        onMouseLeave={() => setReading(false)}
+      >
         <div className="learning-showcase__step">{slide.step}</div>
         <span className="learning-showcase__label">
           <SparkIcon /> {slide.label}
@@ -125,7 +130,7 @@ export function LearningShowcase() {
         <div className="learning-showcase__code">
           <div>
             <CodeIcon />
-            <span>learner.js</span>
+            <span>quiz.js</span>
           </div>
           <pre>
             {slide.code.map((line, index) => (
@@ -134,7 +139,7 @@ export function LearningShowcase() {
           </pre>
         </div>
         <div className="learning-showcase__outcome">
-          <CheckIcon /> One clear next step
+          <CheckIcon /> {slide.outcome}
         </div>
       </div>
       <div
@@ -148,7 +153,10 @@ export function LearningShowcase() {
             type="button"
             aria-pressed={active === index}
             className={active === index ? "is-active" : ""}
-            onClick={() => setActive(index)}
+            onClick={() => {
+              setActive(index);
+              setPaused(true);
+            }}
           >
             <span>{item.step}</span>
             {item.label}

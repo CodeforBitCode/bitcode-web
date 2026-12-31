@@ -31,12 +31,9 @@ export default function TeachingMethodPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="How learning works"
-        title="A class is useful when the learner is doing the thinking."
-      >
-        BitCode follows a practical loop: make the idea clear, code it together,
-        let the learner try, debug the thinking, and review what comes next.
+      <PageHero eyebrow="How learning works" title="Learn by writing code.">
+        Follow a mentor through an example. Then try a variation yourself, trace
+        mistakes and explain how you found the answer.
       </PageHero>
       <section className="section method-page method-page--preferred">
         <div className="method-tech-chips" aria-hidden="true">
@@ -49,11 +46,8 @@ export default function TeachingMethodPage() {
           <Reveal>
             <SectionHeading
               eyebrow="Inside a BitCode session"
-              title="The keyboard does not stay with the mentor."
-            >
-              We explain, demonstrate, and then hand the thinking back to the
-              learner through focused tasks, debugging, and review.
-            </SectionHeading>
+              title="How a session works."
+            />
           </Reveal>
           <MethodLoop
             steps={teachingSteps.slice(0, 4)}
@@ -62,10 +56,8 @@ export default function TeachingMethodPage() {
           <Reveal>
             <div className="class-meaning">
               <div className="class-meaning__intro">
-                <span className="eyebrow eyebrow--light">
-                  Inside the session
-                </span>
-                <h2>Less passive watching. More useful practice.</h2>
+                <span className="eyebrow eyebrow--light">Mentor feedback</span>
+                <h2>What makes practice count?</h2>
                 <p>
                   The mentor guides the pace, but the learner owns the attempt.
                 </p>
@@ -86,8 +78,8 @@ export default function TeachingMethodPage() {
         </div>
       </section>
       <CTASection
-        title="Need a learning plan that meets the learner where they are?"
-        text="Share what feels easy, what feels confusing, and what they want to build. We’ll help shape a useful next step."
+        title="Plan your first session."
+        text="Tell us what you already know and where you get stuck."
       />
     </>
   );

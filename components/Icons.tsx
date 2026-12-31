@@ -29,6 +29,13 @@ export function MailIcon(props: IconProps) {
     </svg>
   );
 }
+export function PhoneIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M5 3h3l2 5-2.4 2.4a16 16 0 0 0 6 6L16 14l5 2v3a2 2 0 0 1-2.2 2A18 18 0 0 1 3 5.2 2 2 0 0 1 5 3Z" />
+    </svg>
+  );
+}
 export function MessageIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>
