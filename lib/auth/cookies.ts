@@ -4,7 +4,7 @@ export function readCookie(cookieHeader: string | null, name: string) {
   if (!cookieHeader) return null;
   for (const part of cookieHeader.split(";")) {
     const [key, ...valueParts] = part.trim().split("=");
-    if (key === name) return decodeURIComponent(valueParts.join("="));
+    if (key === name) return valueParts.join("=");
   }
   return null;
 }

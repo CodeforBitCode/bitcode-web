@@ -35,3 +35,13 @@ pnpm-debug.log*
 Thumbs.db
 .idea/
 .vscode/
+
+# Local credential files and database exports
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.sql.gz
+.envrc
+secrets/

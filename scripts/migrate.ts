@@ -19,11 +19,7 @@ async function main() {
   console.log("Migrations applied successfully.");
 }
 
-main().catch((error: unknown) => {
-  const databaseUrl = process.env.DATABASE_URL;
-  const message = error instanceof Error ? error.message : "Unknown migration error";
-  const safeMessage = databaseUrl ? message.replaceAll(databaseUrl, "[REDACTED]") : message;
-
-  console.error(`Migration failed: ${safeMessage}`);
+main().catch(() => {
+  console.error("Migration failed. Check database settings and migration state.");
   process.exitCode = 1;
 });
