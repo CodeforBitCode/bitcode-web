@@ -6,13 +6,14 @@ import { hashSessionToken } from "./tokens";
 const mock = vi.hoisted(() => ({
   tasks: [] as (() => Promise<void>)[],
   account: vi.fn(), issueReset: vi.fn(), resetOwner: vi.fn(), rotatePassword: vi.fn(),
-  authorize: vi.fn(), credential: vi.fn(), transport: vi.fn(),
+  drainAlerts: vi.fn(), authorize: vi.fn(), credential: vi.fn(), transport: vi.fn(),
 }));
 vi.mock("next/server", () => ({ after: (task: () => Promise<void>) => mock.tasks.push(task) }));
 vi.mock("@/lib/rate-limit", () => ({
   allowPasswordAttempt: mock.account,
   limitedResponse: (_: Request, __: string, run: () => Promise<Response>) => run(),
 }));
+vi.mock("./password-alerts", () => mock);
 vi.mock("./password-repository", () => mock);
 vi.mock("./api-authorization", () => ({ authorizeApiRequest: mock.authorize }));
 vi.mock("./repository", () => ({ authenticationRepository: { findCredentialByEmail: mock.credential } }));
@@ -33,6 +34,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   mock.tasks.length = 0;
   vi.stubEnv("PASSWORD_ORIGIN", origin);
+  vi.stubEnv("PASSWORD_MAIL_PROVIDER", "resend");
   vi.stubEnv("RESEND_API_KEY", "fixture");
   vi.stubEnv("PASSWORD_MAIL_FROM", "no-reply@example.org");
   vi.stubGlobal("fetch", mock.transport.mockResolvedValue({ ok: true }));
@@ -75,7 +77,7 @@ it("responds identically before account lookup and only sends a hashed-at-rest l
 
 it("does not consume on validation failure or notify on replay", async () => {
   const data = { token, password };
-  expect((await post("reset", { ...data, password: "short" })).status).toBe(400);
+  expect((await post("reset", { ...data, password: "short" })).status).toBe(422);
   expect(mock.resetOwner).not.toHaveBeenCalled();
   mock.resetOwner.mockResolvedValue({ id: "1", email });
   mock.rotatePassword.mockResolvedValue(false);
@@ -93,13 +95,12 @@ it.each(["reset", "change"] as const)("notifies only after %s and clears the ses
     expect((await post(action, { ...data, current: "incorrect passphrase" })).status).toBe(400);
     expect(mock.rotatePassword).not.toHaveBeenCalled();
   }
+  vi.stubEnv("PASSWORD_MAIL_PROVIDER", undefined);
   const response = await post(action, data);
   expect(response.status).toBe(200);
   expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
   expect(mock.rotatePassword.mock.calls[0][2].startsWith("$argon2id$")).toBe(true);
   expect(mock.tasks).toHaveLength(1);
   await mock.tasks[0]();
-  const body = mock.transport.mock.calls[0][1].body;
-  expect(JSON.parse(body).to).toEqual([email]);
-  expect(body.includes(token) || body.includes(data.password)).toBe(false);
+  expect(mock.drainAlerts).toHaveBeenCalledTimes(1);
 });

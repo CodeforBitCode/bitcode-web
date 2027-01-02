@@ -5,6 +5,7 @@ import { appRoles, hasPermission } from "./roles";
 // Keep the staff boundary in one place, including the final write.
 const roles = appRoles.filter(role => hasPermission([role], "admin:access"));
 const eligible = sql`u.status = 'active' and u.email_verified_at is not null
+  and exists (select 1 from staff_mailboxes m where m.user_id = u.id and m.email = u.email)
   and exists (select 1 from user_roles r where r.user_id = u.id
     and r.role in (${sql.join(roles.map(role => sql`${role}`), sql`, `)}))`;
 
@@ -19,7 +20,7 @@ export async function issueReset(email: string, digest: string) {
     insert into password_resets (user_id, email, token_hash, expires_at)
     select u.id, u.email, ${digest}, clock_timestamp() + interval '15 minutes'
     from users u join user_credentials c on c.user_id = u.id
-    where lower(u.email) = ${email} and ${eligible}
+    where lower(btrim(u.email)) = ${email} and ${eligible}
       and c.password_changed_at <= statement_timestamp()
     for update of c returning email
   `);
@@ -59,6 +60,8 @@ export async function rotatePassword(id: string, email: string, replacement: str
         from users u where c.user_id = ${id} and u.id = c.user_id
           and u.email = ${email} and ${eligible} and ${authorized}
         returning c.user_id
+      ), alerted as (
+        insert into password_alerts (user_id, email) select user_id, ${email} from changed
       ), revoked as (
         delete from auth_sessions where user_id in (select user_id from changed)
       ), consumed as (

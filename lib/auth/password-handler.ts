@@ -6,15 +6,17 @@ import { authorizeApiRequest } from "./api-authorization";
 import { clearSessionCookie } from "./cookies";
 import { isSameOriginRequest } from "./http";
 import { hashPassword, verifyPassword } from "./password";
-import { mailConfiguration, sendPasswordMail } from "./password-mail";
+import { drainAlerts } from "./password-alerts";
+import { mailConfiguration, mailFailure, sendPasswordMail } from "./password-mail";
 import { issueReset, resetOwner, rotatePassword } from "./password-repository";
 import { authenticationRepository } from "./repository";
 import { createSessionToken, hashSessionToken } from "./tokens";
+import { newPasswordSchema } from "./new-password";
 import { emailSchema, passwordSchema } from "./validation";
 
 const forgot = z.strictObject({ email: emailSchema });
-const reset = z.strictObject({ token: z.string().regex(/^[\w-]{43}$/), password: passwordSchema });
-const change = z.strictObject({ current: passwordSchema, password: passwordSchema });
+const reset = z.strictObject({ token: z.string().regex(/^[\w-]{43}$/), password: newPasswordSchema });
+const change = z.strictObject({ current: passwordSchema, password: newPasswordSchema });
 type Action = "forgot" | "reset" | "change";
 
 function reject(status: number) {
@@ -25,9 +27,9 @@ function schedule(task: () => Promise<void>) {
   after(async () => {
     try {
       await task();
-    } catch {
+    } catch (error) {
       // Transport and database errors can contain sensitive parameters.
-      console.error("password_mail_failed");
+      mailFailure("password_task_failed", error);
     }
   });
 }
@@ -35,10 +37,10 @@ function schedule(task: () => Promise<void>) {
 async function processPassword(request: Request, action: Action) {
   const body = await readJson(request, 4096);
   if (!body.ok) return body.response;
-  const mail = mailConfiguration();
-  if (!mail) return reject(503);
 
   if (action === "forgot") {
+    const mail = mailConfiguration();
+    if (!mail) return reject(503);
     const parsed = forgot.safeParse(body.data);
     if (!parsed.success) return reject(400);
     const { email } = parsed.data;
@@ -47,7 +49,7 @@ async function processPassword(request: Request, action: Action) {
       if (!await allowPasswordAttempt("forgot", email)) return;
       const token = createSessionToken();
       const recipient = await issueReset(email, hashSessionToken(token));
-      if (recipient) await sendPasswordMail(mail, recipient, token);
+      if (recipient) await sendPasswordMail(mail, recipient, { kind: "reset", token });
     });
     return Response.json({ success: true }, { status: 202 });
   }
@@ -56,7 +58,7 @@ async function processPassword(request: Request, action: Action) {
   let changed: boolean;
   if (action === "reset") {
     const parsed = reset.safeParse(body.data);
-    if (!parsed.success) return reject(400);
+    if (!parsed.success) return reject(parsed.error.issues.some(issue => issue.path[0] === "token") ? 400 : 422);
     const digest = hashSessionToken(parsed.data.token);
     const owner = await resetOwner(digest);
     if (!owner || !await allowPasswordAttempt("reset", owner.id)) return reject(400);
@@ -66,19 +68,20 @@ async function processPassword(request: Request, action: Action) {
     const auth = await authorizeApiRequest(request, "admin:access");
     if (auth.kind !== "authorized") return reject(403);
     const parsed = change.safeParse(body.data);
-    if (!parsed.success) return reject(400);
+    if (!parsed.success) return reject(422);
     const { userId, tokenHash } = auth.session;
     email = auth.session.email;
     if (!await allowPasswordAttempt("change", userId)) return reject(429);
     const account = await authenticationRepository.findCredentialByEmail(email.toLowerCase());
     if (!account || account.userId !== userId || account.status !== "active" ||
         !await verifyPassword(parsed.data.current, account.passwordHash)) return reject(400);
+    if (parsed.data.current === parsed.data.password) return reject(422);
     changed = await rotatePassword(userId, email, await hashPassword(parsed.data.password), {
       verifiedHash: account.passwordHash, sessionHash: tokenHash,
     });
   }
   if (!changed) return reject(400);
-  schedule(() => sendPasswordMail(mail, email));
+  schedule(drainAlerts);
   return Response.json({ success: true }, { headers: { "Set-Cookie": clearSessionCookie() } });
 }
 

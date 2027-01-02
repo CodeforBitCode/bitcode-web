@@ -3,5 +3,11 @@
     "deploymentEnabled": {
       "feat/admin-password-recovery": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/internal/password-alerts",
+      "schedule": "15 3 * * *"
+    }
+  ]
 }

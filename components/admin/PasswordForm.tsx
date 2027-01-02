@@ -46,10 +46,11 @@ export function PasswordForm({ action }: { action: keyof typeof titles }) {
           : change ? { current: data.get("current"), password }
           : { token: token.current, password }),
       });
+      if (response.status === 422) return fail("Choose a different, uncommon passphrase of at least 15 characters.");
       if (response.status === 429) return fail("Too many attempts. Try again later.");
       if (response.status === 403) return fail("Please sign in again.");
       if (response.status === 400) return fail(forgot ? "Check your email address."
-        : change ? "Check your current password and try again."
+        : change ? "Check your current password and confirm your staff email has been verified."
         : "This link is invalid or expired. Request a new link.");
       if (!response.ok) return fail();
       token.current = "";
@@ -69,7 +70,7 @@ export function PasswordForm({ action }: { action: keyof typeof titles }) {
         ) : (
           <>
             <p>{forgot ? "Enter your staff email to request a reset link."
-              : "Use 12–128 characters. You’ll be signed out on all devices."}</p>
+              : "Use 15–128 characters. Avoid common or repeated passwords. You’ll be signed out on all devices."}</p>
             <form className="admin-login-form" method="post" onSubmit={handleSubmit}>
               {forgot ? (
                 <label>Email<input required type="email" name="email" autoComplete="email" maxLength={320} /></label>
@@ -102,7 +103,7 @@ export function PasswordForm({ action }: { action: keyof typeof titles }) {
 function PasswordInput({ name, label }: { name: string; label: string }) {
   return (
     <label>{label}
-      <input type="password" name={name} required minLength={12} maxLength={128}
+      <input type="password" name={name} required minLength={name === "current" ? 12 : 15} maxLength={128}
         autoComplete={name === "current" ? "current-password" : "new-password"} />
     </label>
   );

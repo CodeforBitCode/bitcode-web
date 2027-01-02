@@ -4,7 +4,7 @@ import { test as base } from "@playwright/test";
 // directives and production responses intact on the local HTTP test server.
 export const test = base.extend({
   page: async ({ page, browserName, baseURL }, runTest) => {
-    if (browserName === "webkit" && baseURL?.startsWith("http://127.0.0.1:")) {
+    if (browserName === "webkit" && baseURL?.startsWith("http://localhost:")) {
       await page.route(baseURL + "/**", async route => {
         if (route.request().resourceType() !== "document") return route.fallback();
         const response = await route.fetch({ maxRedirects: 0 });

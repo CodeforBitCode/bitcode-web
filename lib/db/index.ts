@@ -4,7 +4,7 @@ import * as schema from "./schema";
 
 export class DatabaseConfigurationError extends Error {
   constructor() {
-    super("DATABASE_URL is not configured.");
+    super("A restricted DATABASE_URL is required.");
     this.name = "DatabaseConfigurationError";
   }
 }
@@ -26,7 +26,9 @@ let database: ReturnType<typeof createDatabase> | undefined;
 
 export function getDb() {
   const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) throw new DatabaseConfigurationError();
+  if (!connectionString || !URL.canParse(connectionString) || new URL(connectionString).username !== "bitcode_runtime") {
+    throw new DatabaseConfigurationError();
+  }
 
   database ??= createDatabase(connectionString);
   return database;

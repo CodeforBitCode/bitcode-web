@@ -43,6 +43,11 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps --only-shell chromium firefox webkit
 
+      - name: Test recovery with disposable PostgreSQL and Chromium
+        run: |
+          npm ci --prefix scripts/integration --ignore-scripts
+          npm run test:recovery
+
       - name: Run browser and accessibility checks
         run: npm run test:e2e
 

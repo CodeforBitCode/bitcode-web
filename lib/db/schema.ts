@@ -58,7 +58,11 @@ export const users = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => [uniqueIndex("users_email_unique").on(table.email)],
+  (table) => [
+    uniqueIndex("users_email_unique").on(table.email),
+    uniqueIndex("users_normalized_email_unique").on(sql`lower(btrim(${table.email}))`),
+    check("users_email_trimmed", sql`${table.email} = btrim(${table.email})`),
+  ],
 );
 
 export const userRoles = pgTable(
@@ -416,3 +420,33 @@ export const passwordResets = pgTable(
     index("password_resets_expiry_idx").on(table.expiresAt),
   ],
 );
+
+// Historical email_verified_at was set on creation without mailbox proof.
+// Only an operator can bind a verified address. Never backfill from users.
+export const staffMailboxes = pgTable("staff_mailboxes", {
+  userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  email: varchar("email", { length: 320 }).notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const operatorAudit = pgTable("operator_audit", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull(),
+  operation: text("operation").notNull(),
+  ticket: text("ticket").notNull(),
+  actor: text("actor").default(sql`session_user`).notNull(),
+  occurredAt: timestamp("occurred_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+// Only change alerts are durable. Never store recovery messages or challenges.
+export const passwordAlerts = pgTable("password_alerts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  email: varchar("email", { length: 320 }).notNull(),
+  attempts: integer("attempts").default(0).notNull(),
+  dueAt: timestamp("due_at", { withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, t => [
+  index("password_alerts_due_idx").on(t.dueAt),
+  check("password_alerts_attempts", sql`${t.attempts} between 0 and 4`),
+]);

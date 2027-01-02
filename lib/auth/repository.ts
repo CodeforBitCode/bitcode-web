@@ -24,7 +24,7 @@ export const authenticationRepository: AuthenticationRepository = {
       })
       .from(users)
       .innerJoin(userCredentials, eq(userCredentials.userId, users.id))
-      .where(sql`lower(${users.email}) = ${email}`)
+      .where(sql`lower(btrim(${users.email})) = ${email}`)
       .limit(1);
     return account ?? null;
   },

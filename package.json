@@ -19,15 +19,21 @@
     "db:check": "drizzle-kit check",
     "db:migrate": "node scripts/run-cli.mjs scripts/migrate.ts",
     "db:studio": "drizzle-kit studio",
-    "admin:create": "node scripts/run-cli.mjs scripts/create-admin.ts"
+    "admin:create": "node scripts/run-cli.mjs scripts/create-admin.ts",
+    "admin:verify": "node scripts/run-cli.mjs scripts/manage-admin.ts verify",
+    "admin:recover": "node scripts/run-cli.mjs scripts/manage-admin.ts recover",
+    "db:runtime": "node scripts/run-cli.mjs scripts/provision-runtime.ts",
+    "test:recovery": "node --import tsx scripts/integration/password.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
     "@neondatabase/serverless": "^1.1.0",
     "@node-rs/argon2": "2.2.2",
+    "@zxcvbn-ts/language-common": "4.2.0",
     "drizzle-orm": "^0.45.2",
     "exceljs": "^4.4.0",
     "next": "16.5.3",
+    "nodemailer": "11.4.1",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "zod": "^4.4.3"
@@ -36,6 +42,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "22.20.1",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",
     "dotenv": "^17.4.2",

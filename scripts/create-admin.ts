@@ -1,107 +1,42 @@
 import { createInterface } from "node:readline/promises";
 import { randomUUID } from "node:crypto";
 import { stdin, stdout } from "node:process";
-import { sql } from "drizzle-orm";
-import { config } from "dotenv";
-import { getDb } from "@/lib/db";
-import { userCredentials, userRoles, users } from "@/lib/db/schema";
-import { hashPassword } from "@/lib/auth/password";
-import { staffAccountSchema } from "@/lib/auth/validation";
-
-config({ path: ".env.local", quiet: true });
-config({ quiet: true });
-
-async function readHidden(prompt: string) {
-  if (!stdin.isTTY || !stdin.setRawMode) {
-    throw new Error("Admin creation requires an interactive terminal.");
-  }
-
-  stdout.write(prompt);
-  stdin.setRawMode(true);
-  stdin.resume();
-  stdin.setEncoding("utf8");
-
-  return new Promise<string>((resolve, reject) => {
-    let value = "";
-    const cleanup = () => {
-      stdin.setRawMode(false);
-      stdin.pause();
-      stdin.removeListener("data", onData);
-      stdout.write("\n");
-    };
-    const onData = (input: string) => {
-      for (const character of input) {
-        if (character === "\u0003") {
-          cleanup();
-          reject(new Error("Admin creation cancelled."));
-          return;
-        }
-        if (character === "\r" || character === "\n") {
-          cleanup();
-          resolve(value);
-          return;
-        }
-        if (character === "\u007f" || character === "\b") {
-          value = value.slice(0, -1);
-        } else if (character >= " ") {
-          value += character;
-        }
-      }
-    };
-    stdin.on("data", onData);
-  });
-}
+import { z } from "zod/v4";
+import { emailSchema } from "@/lib/auth/validation";
+import { operatorDb } from "./operator-db";
+import { choosePassword, proveMailbox } from "./operator-input";
 
 async function main() {
+  const { db, guard } = await operatorDb();
+  if (!stdin.isTTY) throw new Error();
   const prompt = createInterface({ input: stdin, output: stdout });
   const email = await prompt.question("Staff email: ");
   const displayName = await prompt.question("Display name: ");
-  const roleInput = await prompt.question("Role (admin/marketing) [admin]: ");
+  const role = await prompt.question("Role (admin/marketing) [admin]: ");
   prompt.close();
 
-  const password = await readHidden("Password (minimum 12 characters): ");
-  const confirmation = await readHidden("Confirm password: ");
-  if (password !== confirmation) throw new Error("Passwords do not match.");
-
-  const account = staffAccountSchema.parse({
-    email,
-    displayName,
-    password,
-    role: roleInput.trim() || "admin",
+  const staff = z.object({
+    email: emailSchema,
+    displayName: z.string().trim().min(2).max(160),
+    role: z.enum(["admin", "marketing"]),
+  }).parse({
+    email, displayName, role: role.trim() || "admin",
   });
-  const passwordHash = await hashPassword(account.password);
-  const database = getDb();
-
-  const [existing] = await database
-    .select({ id: users.id })
-    .from(users)
-    .where(sql`lower(${users.email}) = ${account.email}`)
-    .limit(1);
-  if (existing) throw new Error("A user with that email already exists.");
-
-  const now = new Date();
-  const userId = randomUUID();
-  await database.batch([
-    database.insert(users).values({
-      id: userId,
-      email: account.email,
-      displayName: account.displayName,
-      emailVerifiedAt: now,
-      status: "active",
-      updatedAt: now,
-    }),
-    database.insert(userCredentials).values({
-      userId,
-      passwordHash,
-      updatedAt: now,
-    }),
-    database.insert(userRoles).values({ userId, role: account.role }),
+  const id = randomUUID();
+  const passwordHash = await choosePassword();
+  await proveMailbox(staff.email);
+  await db.transaction([
+    guard(),
+    db`insert into users (id,email,display_name,email_verified_at)
+       values (${id},${staff.email},${staff.displayName},now())`,
+    db`insert into user_credentials (user_id,password_hash) values (${id},${passwordHash})`,
+    db`insert into user_roles (user_id,role) values (${id},${staff.role})`,
+    db`insert into staff_mailboxes(user_id,email) values (${id},${staff.email})`,
+    db`insert into operator_audit(user_id,operation,ticket) values (${id},'create','provisioning')`,
   ]);
-
-  stdout.write("Staff account created successfully.\n");
+  stdout.write("Verified staff account created.\n");
 }
-
 main().catch(() => {
-  stdout.write("Staff creation failed. Check input, account and database settings.\n");
+  stdout.write("Staff creation failed. Verify input, mailbox, branch and operator access.\n");
   process.exitCode = 1;
 });

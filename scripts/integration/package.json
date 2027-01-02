@@ -1,0 +1,7 @@
+{
+  "name": "bitcode-postgres-fixture",
+  "private": true,
+  "dependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
+  }
+}

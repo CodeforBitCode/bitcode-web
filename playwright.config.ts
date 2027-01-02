@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-const baseURL = "http://127.0.0.1:3419";
+const baseURL = "http://localhost:3419";
 export default defineConfig({
   testDir: "./e2e",
   workers: process.env.CI ? 3 : 2,
@@ -20,7 +20,7 @@ export default defineConfig({
     })),
   ),
   webServer: {
-    command: "npm run start -- -H 127.0.0.1 -p 3419",
+    command: "npm run start -- -H localhost -p 3419",
     url: baseURL,
     env: { DATABASE_URL: "" },
     reuseExistingServer: false,
