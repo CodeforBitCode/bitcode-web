@@ -29,6 +29,13 @@
       "when": 1798750858833,
       "tag": "0003_business",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798885790496,
+      "tag": "0004_password_recovery",
+      "breakpoints": true
     }
   ]
 }

@@ -13,7 +13,7 @@ A production-ready BitCode website and MCP endpoint built as one Next.js applica
 - First-party staff credentials, database-backed sessions, and centralized role permissions
 - Vercel deployment with no separate backend or microservices
 
-Staff authentication uses Node.js `scrypt` password hashes and cryptographically random session tokens. Only SHA-256 session-token hashes are stored. Admin pages and APIs enforce permissions independently on the server; no OAuth or external authentication service is required.
+Staff authentication uses Argon2id password hashes (with legacy scrypt upgrades) and cryptographically random session tokens. Only SHA-256 session-token hashes are stored. Admin pages and APIs enforce permissions independently on the server; no OAuth or external authentication service is required.
 
 Payment processing is also not active. Enrollments include payment status, amount in minor units, currency, provider, external order/payment references, and paid timestamp so a provider can be integrated later without storing card details or redesigning enrollment data.
 
@@ -63,7 +63,7 @@ Change `lib/db/schema.ts`, run `npm run db:generate`, review the generated SQL, 
 The initial schema contains:
 
 - `users` and `user_roles`
-- `user_credentials` and `auth_sessions`
+- `user_credentials`, `auth_sessions` and `password_resets`
 - `student_profiles` and `guardian_students`
 - `courses` and `cohorts`
 - `enrollments`, including future payment fields
@@ -97,6 +97,8 @@ npm run admin:create
 ```
 
 The command reads `.env.local`, prompts for email, display name, `admin` or `marketing`, and accepts the password through hidden terminal input. It never accepts or prints a password argument and creates the user, credential, and role atomically. There is no public registration route. Run it against the intended database, then sign in at `/admin/login`.
+
+Staff can use **Forgot password?** at `/admin/login` or **Account settings** at `/admin/settings`. See [password recovery](docs/PASSWORD-RECOVERY.md) for required server variables, migration, delivery checks and emergency recovery.
 
 Both `admin` and `marketing` may view, search, filter, paginate, and update enquiries. Only `admin` receives the broader permission set; permissions remain centralized in `lib/auth/roles.ts`. Enquiry workflow states are `new`, `contacted`, `converted`, `closed`, with the existing `spam` state retained.
 

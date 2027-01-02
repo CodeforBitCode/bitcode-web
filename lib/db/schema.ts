@@ -402,3 +402,17 @@ export const lifecycle = pgTable(
   },
   (t) => [index("business_record_idx").on(t.recordId)],
 );
+
+export const passwordResets = pgTable(
+  "password_resets",
+  {
+    tokenHash: varchar("token_hash", { length: 64 }).primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    email: varchar("email", { length: 320 }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index("password_resets_user_idx").on(table.userId),
+    index("password_resets_expiry_idx").on(table.expiresAt),
+  ],
+);

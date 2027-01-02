@@ -4,7 +4,7 @@ import { limitedResponse } from "./rate-limit";
 describe("distributed request policies", () => {
   const request = new Request("https://example.org", { method: "POST" });
   afterEach(() => vi.restoreAllMocks());
-  it.each([["login", 10, 60], ["enquiry", 5, 600]] as const)(
+  it.each([["login", 10, 60], ["enquiry", 5, 600], ["forgot", 10, 900], ["reset", 20, 900], ["change", 15, 900]] as const)(
     "enforces %s and exposes the remaining window",
     async (endpoint, limit, seconds) => {
       const send = vi.fn(async () => new Response("ok"));

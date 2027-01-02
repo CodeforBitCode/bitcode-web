@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { footerItems } from "../data/site";
 
-for (const { href } of [...footerItems, { href: "/admin/login" }]) {
+for (const { href } of [...footerItems, { href: "/admin/login" }, { href: "/admin/forgot-password" }, { href: "/admin/reset-password" }]) {
   test("accessibility " + href, async ({ page }) => {
     await page.goto(href);
     const { violations } = await new AxeBuilder({ page })

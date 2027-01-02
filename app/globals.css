@@ -5785,3 +5785,21 @@ html {
 .admin-shell-header .admin-logout {color:#deedff;background:#10294b;border-color:#36557b;white-space:nowrap;min-height:44px}
 .admin-shell-header .admin-logout:hover {border-color:#67e9df}
 @media(max-width:520px){.admin-shell-header > div:first-child > span{flex-basis:100%;padding-left:42px;font-size:12px}}
+
+.admin-shell-header .account-settings { color: white; margin-left: auto; }
+.admin-shell-header .account-settings::before { content: none; }
+.admin-login-page { grid-template-columns: minmax(0, 1fr); }
+.admin-login-card :is(input, label, form) { min-width: 0; width: 100%; }
+.admin-login-card .password-link {
+  display: inline-block;
+  color: #096466;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 12px 0;
+  margin-top: 10px;
+}
+@media (max-width: 640px) {
+  .admin-shell-header .account-settings { margin-left: 0; }
+  .admin-login-page { padding: 32px 14px; }
+}

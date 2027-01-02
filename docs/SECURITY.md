@@ -39,8 +39,8 @@ enquiry APIs same-origin. Production cookies use Secure, HttpOnly and SameSite=L
 New hashes use Argon2id with 64 MiB, three iterations, one lane and random
 16-byte salts. Five local samples measured 109–253 ms, median 129 ms.
 Successful legacy verification triggers a conditional upgrade. Retain scrypt
-verification until all accounts have migrated. No reset flow currently exists.
-Do not enable public recovery without single-use expiring tokens and revocation.
+verification until all accounts have migrated. See [password recovery](PASSWORD-RECOVERY.md) for
+the single-use reset flow, database permissions and sole-admin runbook.
 
 ## Remaining checks
 

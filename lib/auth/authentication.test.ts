@@ -9,7 +9,7 @@ function repository(overrides: Partial<AuthenticationRepository> = {}) {
     resetLoginFailures: vi.fn(),
     recordLoginFailure: vi.fn(),
     upgradePassword: vi.fn(),
-    createSession: vi.fn(),
+    createSession: vi.fn().mockResolvedValue(true),
     ...overrides,
   } satisfies AuthenticationRepository;
 }
@@ -41,6 +41,7 @@ describe("credential authentication", () => {
       expect.stringMatching(/^[a-f0-9]{64}$/),
       new Date("2026-08-29T22:00:00.000Z"),
       now,
+      passwordHash,
     );
     if (result.ok) {
       expect(result.token).not.toMatch(/^[a-f0-9]{64}$/);

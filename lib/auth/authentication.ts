@@ -31,7 +31,8 @@ export type AuthenticationRepository = {
     tokenHash: string,
     expiresAt: Date,
     now: Date,
-  ): Promise<void>;
+    verifiedHash: string,
+  ): Promise<boolean>;
 };
 
 type Credentials = { email: string; password: string };
@@ -77,11 +78,13 @@ export async function authenticateCredentials(
     return { ok: false as const };
   }
 
+  let verifiedHash = account.passwordHash;
   if (account.passwordHash.startsWith("scrypt$")) {
+    verifiedHash = await hashPassword(credentials.password);
     const upgraded = await repository.upgradePassword(
       account.userId,
       account.passwordHash,
-      await hashPassword(credentials.password),
+      verifiedHash,
     );
     if (!upgraded) return { ok: false as const };
   }
@@ -89,12 +92,14 @@ export async function authenticateCredentials(
   await repository.resetLoginFailures(account.userId, now);
   const token = createSessionToken();
   const expiresAt = new Date(now.getTime() + sessionDurationMs);
-  await repository.createSession(
+  const created = await repository.createSession(
     account.userId,
     hashSessionToken(token),
     expiresAt,
     now,
+    verifiedHash,
   );
+  if (!created) return { ok: false as const };
 
   return { ok: true as const, token, expiresAt };
 }
