@@ -33,7 +33,7 @@ export function AdminLoginForm() {
   }
 
   return (
-    <form className="admin-login-form" onSubmit={handleSubmit}>
+    <form method="post" className="admin-login-form" onSubmit={handleSubmit}>
       <label>
         Email
         <input

@@ -13,7 +13,7 @@ A production-ready BitCode website and MCP endpoint built as one Next.js applica
 - First-party staff credentials, database-backed sessions, and centralized role permissions
 - Vercel deployment with no separate backend or microservices
 
-Staff authentication uses Node.js `scrypt` password hashes and cryptographically random session tokens. Only SHA-256 session-token hashes are stored. Admin pages and APIs enforce permissions independently on the server; no OAuth or external authentication service is required.
+Staff authentication uses Argon2id password hashes (with legacy scrypt upgrades) and cryptographically random session tokens. Only SHA-256 session-token hashes are stored. Admin pages and APIs enforce permissions independently on the server; no OAuth or external authentication service is required.
 
 Payment processing is also not active. Enrollments include payment status, amount in minor units, currency, provider, external order/payment references, and paid timestamp so a provider can be integrated later without storing card details or redesigning enrollment data.
 
@@ -30,7 +30,8 @@ Copy `.env.example` to the ignored `.env.local` file and add values there. Never
 
 | Variable | Local development | Vercel | Purpose |
 |---|---|---|---|
-| `DATABASE_URL` | Required for migrations, enquiries, and staff login | Required | Neon PostgreSQL connection string |
+| `DATABASE_URL` | Required for enquiries and staff login | Required | Restricted bitcode_runtime URL |
+| `MIGRATION_DATABASE_URL`, `EXPECTED_NEON_BRANCH_ID` | Operator only | Never | Separate migration and operator access |
 | `NEXT_PUBLIC_SITE_URL` | Optional | Optional | Custom canonical URL; Vercel supplies its production URL automatically |
 | `VERCEL_PROJECT_PRODUCTION_URL` | Not set manually | Supplied by Vercel | Default production metadata URL |
 | `NODE_ENV` | Supplied by Next.js | Supplied by Vercel | Runtime mode |
@@ -40,14 +41,14 @@ The website can build and its email/WhatsApp contact fallbacks continue to work 
 ## Neon and Drizzle setup
 
 1. Create a Neon project on its free tier and choose the closest practical region to the Vercel deployment.
-2. Copy the Neon connection string into `DATABASE_URL` in `.env.local`. Do not paste it into source files, logs, issues, or chat.
+2. Follow the [database and mail activation checklist](docs/PASSWORD-RECOVERY.md). Set operator credentials only in a trusted workstation session.
 3. Apply the committed migrations:
 
 ```bash
 npm run db:migrate
 ```
 
-4. In Vercel, add `DATABASE_URL` to the environments that need persistence, normally Production and Preview, then redeploy.
+4. Provision the restricted role once with `npm run db:runtime`. Set its password privately and use that login for `DATABASE_URL`. Isolate preview credentials from production.
 
 Database commands:
 
@@ -63,7 +64,7 @@ Change `lib/db/schema.ts`, run `npm run db:generate`, review the generated SQL, 
 The initial schema contains:
 
 - `users` and `user_roles`
-- `user_credentials` and `auth_sessions`
+- `user_credentials`, `auth_sessions` and `password_resets`
 - `student_profiles` and `guardian_students`
 - `courses` and `cohorts`
 - `enrollments`, including future payment fields
@@ -96,7 +97,9 @@ npm run db:migrate
 npm run admin:create
 ```
 
-The command reads `.env.local`, prompts for email, display name, `admin` or `marketing`, and accepts the password through hidden terminal input. It never accepts or prints a password argument and creates the user, credential, and role atomically. There is no public registration route. Run it against the intended database, then sign in at `/admin/login`.
+The command requires a verified branch, a configured sender and a fresh mailbox challenge. It prompts for email, display name, `admin` or `marketing`, and accepts the password through hidden terminal input. It never accepts or prints a password argument and creates the user, credential, and role atomically. There is no public registration route. Run it against the intended database, then sign in at `/admin/login`.
+
+Staff can use **Forgot password?** at `/admin/login` or **Account settings** at `/admin/settings`. See [password recovery](docs/PASSWORD-RECOVERY.md) for required server variables, migration, delivery checks and emergency recovery.
 
 Both `admin` and `marketing` may view, search, filter, paginate, and update enquiries. Only `admin` receives the broader permission set; permissions remain centralized in `lib/auth/roles.ts`. Enquiry workflow states are `new`, `contacted`, `converted`, `closed`, with the existing `spam` state retained.
 
@@ -150,7 +153,7 @@ npm run db:check
 npm run build
 ```
 
-`.github/workflows/ci.yml` runs `npm ci`, lint/typecheck, focused tests, migration checks, and a production build on pushes to `main` and pull requests. CI does not connect to a live database and therefore does not need `DATABASE_URL`.
+`.github/workflows/ci.yml` runs `npm ci`, lint/typecheck, focused tests, migration checks, and a production build on pushes to `main` and pull requests. CI runs a disposable PostgreSQL cluster with real browser flows and no external database credentials.
 
 ## Contributing
 
@@ -188,7 +191,7 @@ npm ci
 Then:
 
 1. Restore access to the existing Neon project or restore the latest encrypted database backup into a replacement PostgreSQL database.
-2. Copy `.env.example` to `.env.local` and set the restored `DATABASE_URL`.
+2. Follow the operator setup and verify the restored Neon branch and journal. Restore the restricted runtime URL separately.
 3. Run `npm run db:migrate` to apply any migrations newer than the restored database.
 4. Run `npm run check`, `npm test`, `npm run db:check`, and `npm run build`.
 5. Run `npm run dev`, or reconnect Vercel and deploy.

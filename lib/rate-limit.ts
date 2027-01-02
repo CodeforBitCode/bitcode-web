@@ -6,6 +6,9 @@ import { requestLimits } from "./db/schema";
 const policies = {
   enquiry: { limit: 5, seconds: 600 },
   login: { limit: 10, seconds: 60 },
+  forgot: { limit: 10, seconds: 900 },
+  reset: { limit: 20, seconds: 900 },
+  change: { limit: 15, seconds: 900 },
 } as const;
 
 type Endpoint = keyof typeof policies;
@@ -61,4 +64,11 @@ export async function limitedResponse(
       { status: 503, headers: { "Retry-After": "30", "Cache-Control": "private, no-store" } },
     );
   }
+}
+
+export async function allowPasswordAttempt(action: "forgot" | "reset" | "change", account: string) {
+  const bucket = createHmac("sha256", process.env.DATABASE_URL || "local")
+    .update(`bitcode:account:${action}:${account}`).digest("hex");
+  const { hits } = await consume(bucket, 900);
+  return hits <= (action === "forgot" ? 3 : 5);
 }

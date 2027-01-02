@@ -22,6 +22,7 @@ export default async function AdminLoginPage() {
         <h1>Staff sign in</h1>
         <p>Use your BitCode staff credentials to manage enquiries.</p>
         <AdminLoginForm />
+        <a className="password-link" href="/admin/forgot-password">Forgot password?</a>
       </div>
     </section>
   );

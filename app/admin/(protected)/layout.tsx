@@ -22,6 +22,7 @@ export default async function AdminProtectedLayout({
           <Link href="/admin">BitCode Admin</Link>
           <span>{session.displayName}</span>
         </div>
+        <Link className="account-settings" href="/admin/settings">Account settings</Link>
         <LogoutButton />
       </header>
       {children}

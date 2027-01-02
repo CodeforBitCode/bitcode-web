@@ -10,10 +10,3 @@ export const loginSchema = z
     password: passwordSchema,
   })
   .strict();
-
-export const staffAccountSchema = z.object({
-  email: emailSchema,
-  displayName: z.string().trim().min(2).max(160),
-  password: passwordSchema,
-  role: z.enum(["admin", "marketing"]),
-});

@@ -24,7 +24,7 @@ export const authenticationRepository: AuthenticationRepository = {
       })
       .from(users)
       .innerJoin(userCredentials, eq(userCredentials.userId, users.id))
-      .where(sql`lower(${users.email}) = ${email}`)
+      .where(sql`lower(btrim(${users.email})) = ${email}`)
       .limit(1);
     return account ?? null;
   },
@@ -59,14 +59,15 @@ export const authenticationRepository: AuthenticationRepository = {
     return rows.length === 1;
   },
 
-  async createSession(userId, tokenHash, expiresAt, now) {
-    await getDb().insert(authSessions).values({
-      userId,
-      tokenHash,
-      expiresAt,
-      createdAt: now,
-      lastSeenAt: now,
-    });
+  async createSession(userId, tokenHash, expiresAt, now, verifiedHash) {
+    // Serialize with password rotation. Never mint a session on stale verification.
+    const result = await getDb().execute(sql`
+      insert into auth_sessions (user_id, token_hash, expires_at, created_at, last_seen_at)
+      select user_id, ${tokenHash}, ${expiresAt.toISOString()}, ${now.toISOString()}, ${now.toISOString()}
+      from user_credentials where user_id = ${userId} and password_hash = ${verifiedHash}
+      for update returning id
+    `);
+    return result.rows.length === 1;
   },
 };
 
